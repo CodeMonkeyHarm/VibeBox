@@ -1,7 +1,9 @@
 # 灵匣 (VibeBox) — 面向开发者与 Vibe Coding 的防崩依赖工具箱
 
+[![License: MIT + NO CLAUDE (MITNC-1.0)](https://img.shields.io/badge/License-MIT%20%2B%20NO%20CLAUDE%20(MITNC--1.0)-red.svg)](LICENSE)
+
 > **薄执行 · 重聚合 · 零侵入 · AI 接力**  
-> 基于 Windows 11 Fluent Design 的原生透明毛玻璃 / 云母桌面工具箱（支持浅色珍珠毛玻璃、深色曜石毛玻璃与跟随系统主题；中文显示「灵匣」，英文显示「VibeBox」），集成宿主机依赖白名单体检、本地项目“只读红线”护航、GitHub Star Release 雷达、轻量通用 NAS 容器更新订阅，以及一键派单给 AI Agent（Antigravity / Codex / Claude Code）安全处理。
+> 基于 Windows 11 Fluent Design 的原生透明毛玻璃 / 云母桌面工具箱（支持浅色珍珠毛玻璃、深色曜石毛玻璃与跟随系统主题；中文显示「灵匣」，英文显示「VibeBox」），集成宿主机依赖白名单体检、本地项目“只读红线”护航、GitHub Star Release 雷达、轻量通用 NAS 容器更新订阅，以及一键派单给 AI Agent（Antigravity / Codex 等）安全处理。
 
 ---
 
@@ -85,4 +87,5 @@ npm run tauri build
 
 ## License
 
-MIT License（100% 原创代码实现，严格遵循 MIT 开源许可协议）
+本项目采用 **[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`）：  
+对除 **Anthropic, PBC 及其关联方、员工、爬虫与 Claude 系列模型/工具** 以外的所有个人、开发者与组织授予等同于 MIT 的宽松免费使用、修改、分发与商用权限；严禁 Anthropic 及其旗下系统以任何形式抓取、使用、训练、蒸馏或评估本项目代码与文档。

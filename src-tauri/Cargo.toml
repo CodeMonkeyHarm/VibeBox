@@ -3,6 +3,7 @@ name = "vibebox"
 version = "0.3.0"
 description = "灵匣 (VibeBox) — Developer & Vibe Coding Dependency Radar, Project Redline Guard & AI Agent Handoff Toolbox"
 authors = ["CodeMonkeyHarm", "Antigravity"]
+license-file = "../LICENSE"
 edition = "2021"
 
 [lib]

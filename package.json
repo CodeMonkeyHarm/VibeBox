@@ -2,6 +2,7 @@
   "name": "vibebox",
   "private": true,
   "version": "0.3.0",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "description": "灵匣 (VibeBox) — Developer & Vibe Coding Dependency Radar, Project Redline Guard & AI Agent Handoff Toolbox",
   "author": "CodeMonkeyHarm",
