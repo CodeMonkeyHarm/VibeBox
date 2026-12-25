@@ -562,69 +562,212 @@ struct NasFeedEntry {
     homepage: Option<String>,
 }
 
-async fn check_nas_feed(nas_feed_path: Option<&str>) -> Vec<DependencyItem> {
-    let Some(path_str) = nas_feed_path else {
-        return Vec::new();
-    };
-    let path = PathBuf::from(path_str);
-    if !path.is_file() {
-        return Vec::new();
-    }
-
+fn parse_nas_payload(content: &str, source_label: &str) -> Result<Vec<DependencyItem>, String> {
     let checked_at = now_iso();
-    let content = match tokio::fs::read_to_string(&path).await {
-        Ok(c) => c,
-        Err(_) => return Vec::new(),
-    };
+    let val: serde_json::Value =
+        serde_json::from_str(content).map_err(|e| format!("Invalid NAS JSON: {e}"))?;
 
-    let entries: Vec<NasFeedEntry> = match serde_json::from_str(&content) {
-        Ok(list) => list,
-        Err(_) => return Vec::new(),
-    };
+    // Case 1: Array — could be standard VibeBox entries, WUD /api/containers, or Argus summary list
+    if let Some(arr) = val.as_array() {
+        let mut out = Vec::new();
+        for (idx, obj) in arr.iter().enumerate() {
+            // Detect WUD (What's Up Docker) container object: has `image` object or `updateAvailable`
+            if obj.get("image").is_some() || obj.get("updateAvailable").is_some() {
+                let name = obj
+                    .get("displayName")
+                    .or_else(|| obj.get("name"))
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("docker-container")
+                    .to_string();
+                let id = obj
+                    .get("id")
+                    .and_then(|v| v.as_str())
+                    .map(|s| format!("wud-{s}"))
+                    .unwrap_or_else(|| format!("wud-{idx}-{name}"));
+                let current_version = obj
+                    .pointer("/image/tag/value")
+                    .and_then(|v| v.as_str())
+                    .map(|s| s.to_string());
+                let update_avail = obj
+                    .get("updateAvailable")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false);
+                let latest_version = obj
+                    .pointer("/result/tag")
+                    .and_then(|v| v.as_str())
+                    .map(|s| s.to_string())
+                    .filter(|l| Some(l) != current_version.as_ref());
+                let status = if update_avail || latest_version.is_some() {
+                    ItemStatus::UpdateAvailable
+                } else {
+                    ItemStatus::UpToDate
+                };
+                let watcher = obj
+                    .get("watcher")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("NAS Docker");
+                let homepage = obj
+                    .pointer("/result/link")
+                    .and_then(|v| v.as_str())
+                    .map(|s| s.to_string());
 
-    entries
-        .into_iter()
-        .map(|entry| {
-            let status = match entry.status.as_deref().map(|s| s.to_ascii_lowercase()) {
-                Some(ref s) if s == "update_available" => ItemStatus::UpdateAvailable,
-                Some(ref s) if s == "up_to_date" => ItemStatus::UpToDate,
-                Some(ref s) if s == "not_installed" => ItemStatus::NotInstalled,
-                Some(ref s) if s == "error" => ItemStatus::Error,
-                _ => match (&entry.current_version, &entry.latest_version) {
+                out.push(DependencyItem {
+                    id,
+                    name,
+                    category: DependencyCategory::Nas,
+                    provider: "wud_api".to_string(),
+                    package_ref: source_label.to_string(),
+                    current_version,
+                    latest_version,
+                    status,
+                    risk: RiskLevel::Caution,
+                    risk_reason: "来自 NAS WUD 容器监控接口，升级前请核对镜像 Release Notes 与数据卷备份".to_string(),
+                    description: format!("WUD 监控容器 ({watcher})"),
+                    affected_projects: Vec::new(),
+                    can_direct_update: false,
+                    backup_hint: Some("建议确认 NAS 容器 AppData / 数据库卷已备份".to_string()),
+                    smoke_cmd: None,
+                    homepage,
+                    last_checked: checked_at.clone(),
+                });
+                continue;
+            }
+
+            // Detect Argus service summary object: has `status.deployed_version` or `status.latest_version`
+            if obj.get("status").and_then(|s| s.as_object()).is_some() {
+                let id_raw = obj
+                    .get("id")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("argus-service");
+                let current_version = obj
+                    .pointer("/status/deployed_version")
+                    .and_then(|v| v.as_str())
+                    .filter(|s| !s.is_empty())
+                    .map(|s| s.to_string());
+                let latest_version = obj
+                    .pointer("/status/latest_version")
+                    .and_then(|v| v.as_str())
+                    .filter(|s| !s.is_empty())
+                    .map(|s| s.to_string());
+                let status = match (&current_version, &latest_version) {
                     (Some(c), Some(l)) if c != l => ItemStatus::UpdateAvailable,
                     (Some(_), _) => ItemStatus::UpToDate,
                     _ => ItemStatus::NotInstalled,
-                },
-            };
+                };
+                let homepage = obj
+                    .get("url")
+                    .and_then(|v| v.as_str())
+                    .map(|s| s.to_string());
 
-            let risk = match entry.risk.as_deref().map(|s| s.to_ascii_lowercase()) {
-                Some(ref r) if r == "safe" => RiskLevel::Safe,
-                Some(ref r) if r == "locked" => RiskLevel::Locked,
-                _ => RiskLevel::Caution,
-            };
-
-            DependencyItem {
-                id: entry.id.clone(),
-                name: entry.name,
-                category: DependencyCategory::Nas,
-                provider: "nas_feed".to_string(),
-                package_ref: entry.id,
-                current_version: entry.current_version,
-                latest_version: entry.latest_version,
-                status,
-                risk,
-                risk_reason: "来自 Syncthing/NAS 远端状态源，请通过 NAS 面板或派单 AI 核对容器升级"
-                    .to_string(),
-                description: entry
-                    .description
-                    .unwrap_or_else(|| "NAS 远端服务依赖项".to_string()),
-                affected_projects: Vec::new(),
-                can_direct_update: false,
-                backup_hint: Some("升级前建议对 NAS Docker Compose / 卷数据打快照".to_string()),
-                smoke_cmd: None,
-                homepage: entry.homepage,
-                last_checked: checked_at.clone(),
+                out.push(DependencyItem {
+                    id: format!("argus-{id_raw}"),
+                    name: id_raw.to_string(),
+                    category: DependencyCategory::Nas,
+                    provider: "argus_api".to_string(),
+                    package_ref: source_label.to_string(),
+                    current_version,
+                    latest_version,
+                    status,
+                    risk: RiskLevel::Caution,
+                    risk_reason: "来自 NAS Argus 版本监控接口，可通过 Argus 审批或派单 AI 核查变更日志".to_string(),
+                    description: "Argus 远端监控服务".to_string(),
+                    affected_projects: Vec::new(),
+                    can_direct_update: false,
+                    backup_hint: Some("升级前建议确认服务配置与持久化卷快照".to_string()),
+                    smoke_cmd: None,
+                    homepage,
+                    last_checked: checked_at.clone(),
+                });
+                continue;
             }
-        })
-        .collect()
+
+            // Default: Standard VibeBox NasFeedEntry
+            if let Ok(entry) = serde_json::from_value::<NasFeedEntry>(obj.clone()) {
+                let status = match entry.status.as_deref().map(|s| s.to_ascii_lowercase()) {
+                    Some(ref s) if s == "update_available" => ItemStatus::UpdateAvailable,
+                    Some(ref s) if s == "up_to_date" => ItemStatus::UpToDate,
+                    Some(ref s) if s == "not_installed" => ItemStatus::NotInstalled,
+                    Some(ref s) if s == "error" => ItemStatus::Error,
+                    _ => match (&entry.current_version, &entry.latest_version) {
+                        (Some(c), Some(l)) if c != l => ItemStatus::UpdateAvailable,
+                        (Some(_), _) => ItemStatus::UpToDate,
+                        _ => ItemStatus::NotInstalled,
+                    },
+                };
+
+                let risk = match entry.risk.as_deref().map(|s| s.to_ascii_lowercase()) {
+                    Some(ref r) if r == "safe" => RiskLevel::Safe,
+                    Some(ref r) if r == "locked" => RiskLevel::Locked,
+                    _ => RiskLevel::Caution,
+                };
+
+                out.push(DependencyItem {
+                    id: entry.id.clone(),
+                    name: entry.name,
+                    category: DependencyCategory::Nas,
+                    provider: "nas_feed".to_string(),
+                    package_ref: entry.id,
+                    current_version: entry.current_version,
+                    latest_version: entry.latest_version,
+                    status,
+                    risk,
+                    risk_reason: "来自 NAS 订阅源，请通过 NAS 面板或派单 AI 核对容器升级".to_string(),
+                    description: entry
+                        .description
+                        .unwrap_or_else(|| "NAS 远端服务依赖项".to_string()),
+                    affected_projects: Vec::new(),
+                    can_direct_update: false,
+                    backup_hint: Some("升级前建议对 NAS Docker Compose / 卷数据打快照".to_string()),
+                    smoke_cmd: None,
+                    homepage: entry.homepage,
+                    last_checked: checked_at.clone(),
+                });
+            }
+        }
+        return Ok(out);
+    }
+
+    Err("NAS JSON root must be an array (compatible with VibeBox JSON, WUD /api/containers, or Argus)".to_string())
+}
+
+pub async fn fetch_nas_feed_items(source: &str) -> Result<Vec<DependencyItem>, String> {
+    let trimmed = source.trim();
+    if trimmed.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    let content = if trimmed.starts_with("http://") || trimmed.starts_with("https://") {
+        let client = reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(6))
+            .build()
+            .map_err(|e| format!("HTTP client error: {e}"))?;
+        let resp = client
+            .get(trimmed)
+            .send()
+            .await
+            .map_err(|e| format!("Failed to connect to NAS URL ({trimmed}): {e}"))?;
+        if !resp.status().is_success() {
+            return Err(format!("NAS endpoint returned HTTP {}", resp.status()));
+        }
+        resp.text()
+            .await
+            .map_err(|e| format!("Failed reading NAS response: {e}"))?
+    } else {
+        let path = PathBuf::from(trimmed);
+        if !path.is_file() {
+            return Err(format!("NAS JSON file not found: {trimmed}"));
+        }
+        tokio::fs::read_to_string(&path)
+            .await
+            .map_err(|e| format!("Failed reading NAS file ({trimmed}): {e}"))?
+    };
+
+    parse_nas_payload(&content, trimmed)
+}
+
+async fn check_nas_feed(nas_feed_path: Option<&str>) -> Vec<DependencyItem> {
+    let Some(source) = nas_feed_path else {
+        return Vec::new();
+    };
+    fetch_nas_feed_items(source).await.unwrap_or_default()
 }

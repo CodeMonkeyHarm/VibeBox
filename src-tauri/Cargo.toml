@@ -1,8 +1,8 @@
 [package]
 name = "vibebox"
-version = "0.1.0"
-description = "VibeBox — Developer & Vibe Coding Dependency Radar, Project Redline Guard & AI Agent Handoff Toolbox"
-authors = ["CodeMonkeyHarm"]
+version = "0.3.0"
+description = "灵匣 (VibeBox) — Developer & Vibe Coding Dependency Radar, Project Redline Guard & AI Agent Handoff Toolbox"
+authors = ["CodeMonkeyHarm", "Antigravity"]
 edition = "2021"
 
 [lib]

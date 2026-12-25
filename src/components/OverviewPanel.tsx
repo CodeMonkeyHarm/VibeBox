@@ -7,7 +7,6 @@ import {
   Box,
   Check,
   CheckCircle2,
-  CheckSquare,
   Clapperboard,
   Code2,
   Container,
@@ -26,7 +25,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
-  Square,
   Star,
   Tag,
   Terminal,
@@ -41,6 +39,7 @@ import type {
   RiskLevel,
   StarredRepo,
 } from "../types";
+import { openExternalUrl } from "../api";
 import { useI18n, type Language, type TranslationBundle } from "../i18n";
 
 export interface OverviewPanelProps {
@@ -73,84 +72,84 @@ function getToolVisual(item: DependencyItem): ToolVisual {
   if (key.includes("git")) {
     return {
       icon: GitBranch,
-      boxClass: "bg-orange-500/15 border-orange-400/30",
-      iconClass: "text-orange-400",
+      boxClass: "bg-orange-500/12 border-orange-600/25 dark:border-orange-400/30",
+      iconClass: "text-orange-600 dark:text-orange-400",
     };
   }
   if (key.includes("node") || key.includes("pnpm") || key.includes("npm")) {
     return {
       icon: Layers,
-      boxClass: "bg-emerald-500/15 border-emerald-400/30",
-      iconClass: "text-emerald-400",
+      boxClass: "bg-emerald-500/12 border-emerald-600/25 dark:border-emerald-400/30",
+      iconClass: "text-emerald-600 dark:text-emerald-400",
     };
   }
   if (key.includes("dotnet") || key.includes(".net")) {
     return {
       icon: Code2,
-      boxClass: "bg-violet-500/15 border-violet-400/30",
-      iconClass: "text-violet-400",
+      boxClass: "bg-violet-500/12 border-violet-600/25 dark:border-violet-400/30",
+      iconClass: "text-violet-600 dark:text-violet-400",
     };
   }
   if (key.includes("rust") || key.includes("cargo")) {
     return {
       icon: Wrench,
-      boxClass: "bg-amber-500/15 border-amber-400/30",
-      iconClass: "text-amber-400",
+      boxClass: "bg-amber-500/12 border-amber-600/25 dark:border-amber-400/30",
+      iconClass: "text-amber-600 dark:text-amber-400",
     };
   }
   if (key.includes("python") || key.includes("uv")) {
     return {
       icon: Terminal,
-      boxClass: "bg-sky-500/15 border-sky-400/30",
-      iconClass: "text-sky-400",
+      boxClass: "bg-sky-500/12 border-sky-600/25 dark:border-sky-400/30",
+      iconClass: "text-sky-600 dark:text-sky-400",
     };
   }
   if (key.includes("blender")) {
     return {
       icon: Palette,
-      boxClass: "bg-orange-500/15 border-orange-400/30",
-      iconClass: "text-orange-300",
+      boxClass: "bg-orange-500/12 border-orange-600/25 dark:border-orange-400/30",
+      iconClass: "text-orange-600 dark:text-orange-300",
     };
   }
   if (key.includes("ffmpeg") || key.includes("comfy")) {
     return {
       icon: Clapperboard,
-      boxClass: "bg-pink-500/15 border-pink-400/30",
-      iconClass: "text-pink-400",
+      boxClass: "bg-pink-500/12 border-pink-600/25 dark:border-pink-400/30",
+      iconClass: "text-pink-600 dark:text-pink-400",
     };
   }
   if (key.includes("codex") || key.includes("claude") || key.includes("mcp")) {
     return {
       icon: Bot,
-      boxClass: "bg-indigo-500/15 border-indigo-400/30",
-      iconClass: "text-indigo-300",
+      boxClass: "bg-indigo-500/12 border-indigo-600/25 dark:border-indigo-400/30",
+      iconClass: "text-indigo-600 dark:text-indigo-300",
     };
   }
   if (item.category === "nas" || key.includes("docker")) {
     return {
       icon: Container,
-      boxClass: "bg-cyan-500/15 border-cyan-400/30",
-      iconClass: "text-cyan-400",
+      boxClass: "bg-cyan-500/12 border-cyan-600/25 dark:border-cyan-400/30",
+      iconClass: "text-cyan-600 dark:text-cyan-400",
     };
   }
   if (item.category === "creative") {
     return {
       icon: Palette,
-      boxClass: "bg-amber-500/15 border-amber-400/30",
-      iconClass: "text-amber-400",
+      boxClass: "bg-amber-500/12 border-amber-600/25 dark:border-amber-400/30",
+      iconClass: "text-amber-600 dark:text-amber-400",
     };
   }
   if (item.category === "ai_cli") {
     return {
       icon: Bot,
-      boxClass: "bg-violet-500/15 border-violet-400/30",
-      iconClass: "text-violet-400",
+      boxClass: "bg-violet-500/12 border-violet-600/25 dark:border-violet-400/30",
+      iconClass: "text-violet-600 dark:text-violet-400",
     };
   }
   return {
     icon: Cpu,
-    boxClass: "bg-sky-500/15 border-sky-400/30",
-    iconClass: "text-[#4cc2ff]",
+    boxClass: "bg-sky-500/12 border-sky-600/25 dark:border-sky-400/30",
+    iconClass: "text-[#0067c0] dark:text-[#4cc2ff]",
   };
 }
 
@@ -162,20 +161,23 @@ function getRiskMeta(
     case "safe":
       return {
         label: t.common.safePatch,
-        dot: "bg-emerald-400",
-        badgeClass: "bg-emerald-500/18 text-emerald-200 border-emerald-400/30",
+        dot: "bg-emerald-500 dark:bg-emerald-400",
+        badgeClass:
+          "text-emerald-700 dark:text-emerald-300 bg-emerald-500/12 border-emerald-600/25 dark:border-emerald-400/30",
       };
     case "caution":
       return {
         label: t.common.caution,
-        dot: "bg-amber-400",
-        badgeClass: "bg-amber-500/18 text-amber-200 border-amber-400/30",
+        dot: "bg-amber-500 dark:bg-amber-400",
+        badgeClass:
+          "text-amber-700 dark:text-amber-300 bg-amber-500/12 border-amber-600/25 dark:border-amber-400/30",
       };
     case "locked":
       return {
         label: t.common.locked,
-        dot: "bg-rose-400",
-        badgeClass: "bg-rose-500/18 text-rose-200 border-rose-400/30",
+        dot: "bg-rose-500 dark:bg-rose-400",
+        badgeClass:
+          "text-rose-700 dark:text-rose-300 bg-rose-500/12 border-rose-600/25 dark:border-rose-400/30",
       };
   }
 }
@@ -324,45 +326,45 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
 
   return (
     <div className="space-y-5 pb-6">
-      {/* Clean Non-Overlapping Obsidian Glass Hero Banner + 4 KPI Row */}
+      {/* Dual-Theme Pearl / Obsidian Glass Hero Banner + 4 KPI Row */}
       <div>
-        <section className="relative overflow-hidden rounded-2xl border border-white/[0.11] bg-gradient-to-br from-[#102733]/85 via-[#161c24]/85 to-[#12161e]/90 px-6 py-5 flex flex-wrap items-center justify-between gap-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_28px_-14px_rgba(0,0,0,0.65)]">
-          {/* Subtle Atmospheric Radial Light Glow Only (No Colliding Cards) */}
+        <section className="fluent-hero-banner relative overflow-hidden rounded-2xl px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+          {/* Subtle Atmospheric Radial Light Glow */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(ellipse at 14% 18%, rgba(76, 194, 255, 0.16), transparent 52%), radial-gradient(ellipse at 86% 24%, rgba(20, 184, 166, 0.14), transparent 50%)",
+                "radial-gradient(ellipse at 14% 18%, rgba(76, 194, 255, 0.16), transparent 52%), radial-gradient(ellipse at 86% 24%, rgba(20, 184, 166, 0.13), transparent 50%)",
             }}
           />
 
           {/* Left: Greeting + 36px Brand Title + Summary Stats */}
           <div className="relative z-10 min-w-0">
-            <p className="text-[13px] text-neutral-300/90 font-normal">
+            <p className="text-[13px] text-slate-600 dark:text-neutral-200/85 font-normal">
               {getGreeting(t)}
             </p>
-            <h1 className="text-[36px] leading-tight font-light tracking-tight text-white mt-0.5">
+            <h1 className="text-[36px] leading-tight font-light tracking-tight text-slate-900 dark:text-white mt-0.5">
               {t.brandName}
             </h1>
-            <p className="text-xs text-neutral-300/85 mt-2 flex items-center gap-2 flex-wrap">
+            <p className="text-xs text-slate-600 dark:text-neutral-200/85 mt-2 flex items-center gap-2 flex-wrap">
               <span>
                 {t.overview.monitoredDeps}{" "}
-                <span className="text-neutral-100 font-semibold tabular-nums">
+                <span className="text-slate-900 dark:text-neutral-100 font-semibold tabular-nums">
                   {summary?.total_dependencies ?? 0}
                 </span>{" "}
                 {t.overview.depsUnit}
               </span>
-              <span className="text-neutral-400/60">·</span>
+              <span className="text-slate-400 dark:text-neutral-400/60">·</span>
               <span>
-                <span className="text-neutral-100 font-semibold tabular-nums">
+                <span className="text-slate-900 dark:text-neutral-100 font-semibold tabular-nums">
                   {summary?.projects_scanned ?? 0}
                 </span>{" "}
                 {t.overview.guardedProjects}
               </span>
               {report && (
                 <>
-                  <span className="text-neutral-400/60">·</span>
+                  <span className="text-slate-400 dark:text-neutral-400/60">·</span>
                   <span>
                     {t.overview.lastScan}{" "}
                     {formatRelativeTime(report.scanned_at, lang, t.overview.justNow)}
@@ -381,7 +383,7 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
               className="glass-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium disabled:opacity-60 cursor-pointer"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 ${scanning ? "animate-spin text-[#4cc2ff]" : "text-neutral-100"}`}
+                className={`w-3.5 h-3.5 ${scanning ? "animate-spin text-[#0067c0] dark:text-[#4cc2ff]" : "text-slate-700 dark:text-neutral-100"}`}
               />
               <span>{scanning ? t.common.scanning : t.common.rescan}</span>
             </button>
@@ -392,7 +394,7 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
               onClick={() => onHandoffItems(handoffTargets)}
               className="glass-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium disabled:opacity-45 cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#4cc2ff]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#0067c0] dark:text-[#4cc2ff]" />
               <span>
                 {selectedIds.size > 0
                   ? `${t.common.aiHandoffAll} (${selectedIds.size})`
@@ -411,22 +413,22 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
             className="fluent-hero-card rounded-xl p-4 text-left relative group cursor-pointer flex flex-col justify-between min-h-[120px]"
           >
             <div className="flex items-start justify-between gap-2">
-              <div className="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
+              <div className="w-10 h-10 rounded-lg bg-emerald-500/12 border border-emerald-600/25 dark:border-emerald-400/30 flex items-center justify-center text-emerald-700 dark:text-emerald-300">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <span className="text-2xl font-semibold text-white tabular-nums leading-none">
+              <span className="text-2xl font-semibold text-slate-900 dark:text-neutral-100 tabular-nums leading-none">
                 {summary ? summary.safe_updates : scanning ? "…" : 0}
               </span>
             </div>
             <div className="mt-3 pr-5">
-              <h3 className="text-[13px] font-semibold text-neutral-100">
+              <h3 className="text-[13px] font-semibold text-slate-900 dark:text-neutral-100">
                 {t.overview.kpiSafe}
               </h3>
-              <p className="text-[11px] text-neutral-300/85 mt-0.5 truncate">
+              <p className="text-[11px] text-slate-600 dark:text-neutral-300/85 mt-0.5 truncate">
                 {t.overview.kpiSafeDesc}
               </p>
             </div>
-            <ArrowUpRight className="w-3.5 h-3.5 text-neutral-300/75 group-hover:text-white absolute right-3.5 bottom-3.5 transition-colors" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0067c0] dark:text-neutral-400 dark:group-hover:text-white absolute right-3.5 bottom-3.5 transition-colors" />
           </button>
 
           {/* 2. Caution */}
@@ -436,22 +438,22 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
             className="fluent-hero-card rounded-xl p-4 text-left relative group cursor-pointer flex flex-col justify-between min-h-[120px]"
           >
             <div className="flex items-start justify-between gap-2">
-              <div className="w-10 h-10 rounded-lg bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400">
+              <div className="w-10 h-10 rounded-lg bg-amber-500/12 border border-amber-600/25 dark:border-amber-400/30 flex items-center justify-center text-amber-700 dark:text-amber-300">
                 <AlertTriangle className="w-5 h-5" />
               </div>
-              <span className="text-2xl font-semibold text-white tabular-nums leading-none">
+              <span className="text-2xl font-semibold text-slate-900 dark:text-neutral-100 tabular-nums leading-none">
                 {summary ? summary.caution_updates : scanning ? "…" : 0}
               </span>
             </div>
             <div className="mt-3 pr-5">
-              <h3 className="text-[13px] font-semibold text-neutral-100">
+              <h3 className="text-[13px] font-semibold text-slate-900 dark:text-neutral-100">
                 {t.overview.kpiCaution}
               </h3>
-              <p className="text-[11px] text-neutral-300/85 mt-0.5 truncate">
+              <p className="text-[11px] text-slate-600 dark:text-neutral-300/85 mt-0.5 truncate">
                 {t.overview.kpiCautionDesc}
               </p>
             </div>
-            <ArrowUpRight className="w-3.5 h-3.5 text-neutral-300/75 group-hover:text-white absolute right-3.5 bottom-3.5 transition-colors" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0067c0] dark:text-neutral-400 dark:group-hover:text-white absolute right-3.5 bottom-3.5 transition-colors" />
           </button>
 
           {/* 3. Locked High-Risk */}
@@ -461,22 +463,22 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
             className="fluent-hero-card rounded-xl p-4 text-left relative group cursor-pointer flex flex-col justify-between min-h-[120px]"
           >
             <div className="flex items-start justify-between gap-2">
-              <div className="w-10 h-10 rounded-lg bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-rose-400">
+              <div className="w-10 h-10 rounded-lg bg-rose-500/12 border border-rose-600/25 dark:border-rose-400/30 flex items-center justify-center text-rose-700 dark:text-rose-300">
                 <ShieldAlert className="w-5 h-5" />
               </div>
-              <span className="text-2xl font-semibold text-white tabular-nums leading-none">
+              <span className="text-2xl font-semibold text-slate-900 dark:text-neutral-100 tabular-nums leading-none">
                 {summary ? summary.locked_updates : scanning ? "…" : 0}
               </span>
             </div>
             <div className="mt-3 pr-5">
-              <h3 className="text-[13px] font-semibold text-neutral-100">
+              <h3 className="text-[13px] font-semibold text-slate-900 dark:text-neutral-100">
                 {t.overview.kpiLocked}
               </h3>
-              <p className="text-[11px] text-neutral-300/85 mt-0.5 truncate">
+              <p className="text-[11px] text-slate-600 dark:text-neutral-300/85 mt-0.5 truncate">
                 {t.overview.kpiLockedDesc}
               </p>
             </div>
-            <ArrowUpRight className="w-3.5 h-3.5 text-neutral-300/75 group-hover:text-white absolute right-3.5 bottom-3.5 transition-colors" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0067c0] dark:text-neutral-400 dark:group-hover:text-white absolute right-3.5 bottom-3.5 transition-colors" />
           </button>
 
           {/* 4. GitHub Star Dynamics */}
@@ -486,27 +488,27 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
             className="fluent-hero-card rounded-xl p-4 text-left relative group cursor-pointer flex flex-col justify-between min-h-[120px]"
           >
             <div className="flex items-start justify-between gap-2">
-              <div className="w-10 h-10 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-[#4cc2ff]">
+              <div className="w-10 h-10 rounded-lg bg-sky-500/12 border border-sky-600/25 dark:border-sky-400/30 flex items-center justify-center text-[#0067c0] dark:text-[#4cc2ff]">
                 <Star className="w-5 h-5" />
               </div>
-              <span className="text-2xl font-semibold text-white tabular-nums leading-none">
+              <span className="text-2xl font-semibold text-slate-900 dark:text-neutral-100 tabular-nums leading-none">
                 {unreadStarCount}
               </span>
             </div>
             <div className="mt-3 pr-5">
-              <h3 className="text-[13px] font-semibold text-neutral-100">
+              <h3 className="text-[13px] font-semibold text-slate-900 dark:text-neutral-100">
                 {t.overview.kpiStars}
               </h3>
-              <p className="text-[11px] text-neutral-300/85 mt-0.5 truncate">
+              <p className="text-[11px] text-slate-600 dark:text-neutral-300/85 mt-0.5 truncate">
                 {t.overview.kpiStarsDesc}
               </p>
             </div>
-            <ArrowUpRight className="w-3.5 h-3.5 text-neutral-300/75 group-hover:text-white absolute right-3.5 bottom-3.5 transition-colors" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0067c0] dark:text-neutral-400 dark:group-hover:text-white absolute right-3.5 bottom-3.5 transition-colors" />
           </button>
         </div>
       </div>
 
-      {/* Centered Sky-Blue Pill Switcher */}
+      {/* Centered Fluent Pill Switcher */}
       <div className="flex items-center justify-center gap-2.5 pt-1 flex-wrap">
         <button
           type="button"
@@ -553,16 +555,16 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
 
       {/* Section Title Strip */}
       <div className="flex items-center justify-between gap-3 px-0.5 flex-wrap">
-        <div className="flex items-center gap-2 text-xs text-neutral-200">
-          <span className="font-semibold text-neutral-100">
+        <div className="flex items-center gap-2 text-xs">
+          <span className="font-semibold text-slate-900 dark:text-neutral-100">
             {activeHomeTab === "pending"
               ? t.overview.sectionPending
               : activeHomeTab === "all"
                 ? t.overview.sectionAllDeps
                 : t.overview.sectionStars}
           </span>
-          <span className="text-neutral-400/60">·</span>
-          <span className="text-neutral-300/85 tabular-nums">
+          <span className="text-slate-400 dark:text-neutral-400/60">·</span>
+          <span className="text-slate-600 dark:text-neutral-300/85 tabular-nums">
             {activeHomeTab === "stars"
               ? `${sortedStars.length} ${t.stars.totalSuffix}`
               : `${displayedDeps.length} ${t.overview.depsUnit}`}
@@ -570,7 +572,7 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
         </div>
 
         {activeHomeTab !== "stars" && (
-          <span className="text-[11px] text-neutral-300/80">
+          <span className="text-[11px] text-slate-500 dark:text-neutral-400">
             {t.overview.clickCardHint}
           </span>
         )}
@@ -583,19 +585,19 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
             {[1, 2, 3, 4, 5, 6].map((idx) => (
               <div
                 key={idx}
-                className="h-[118px] rounded-xl bg-white/[0.05] border border-white/[0.09] animate-pulse"
+                className="h-[118px] rounded-xl bg-slate-900/[0.04] dark:bg-white/[0.05] border border-slate-900/[0.08] dark:border-white/[0.1] animate-pulse"
               />
             ))}
           </div>
         ) : displayedDeps.length === 0 ? (
           <div className="fluent-card rounded-xl py-12 px-6 flex flex-col items-center justify-center text-center">
-            <CheckCircle2 className="w-9 h-9 text-emerald-400 mb-2.5" />
-            <p className="text-sm font-semibold text-neutral-100">
+            <CheckCircle2 className="w-9 h-9 text-emerald-600 dark:text-emerald-400 mb-2.5" />
+            <p className="text-sm font-semibold text-slate-900 dark:text-neutral-100">
               {activeHomeTab === "pending" && !query
                 ? t.overview.allCleanTitle
                 : t.common.noData}
             </p>
-            <p className="text-xs text-neutral-300/85 mt-1">
+            <p className="text-xs text-slate-600 dark:text-neutral-300/85 mt-1">
               {t.overview.allCleanDesc}
             </p>
           </div>
@@ -617,8 +619,12 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                   onClick={() => setInspectedId(item.id)}
                   className={[
                     "fluent-card rounded-xl p-3.5 flex flex-col justify-between gap-2.5 cursor-pointer select-none",
-                    isSelected ? "!border-[#4cc2ff]/60 !bg-[#4cc2ff]/[0.09]" : "",
-                    inspectedId === item.id ? "ring-1 ring-[#4cc2ff]/70" : "",
+                    isSelected
+                      ? "!border-[#0067c0]/55 dark:!border-[#4cc2ff]/60 !bg-[#0067c0]/[0.06] dark:!bg-[#4cc2ff]/[0.09]"
+                      : "",
+                    inspectedId === item.id
+                      ? "ring-1 ring-[#0067c0]/65 dark:ring-[#4cc2ff]/70"
+                      : "",
                   ].join(" ")}
                 >
                   <div className="flex items-start gap-3">
@@ -633,7 +639,7 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <h3 className="text-[13px] font-semibold text-neutral-100 truncate">
+                          <h3 className="text-[13px] font-semibold text-slate-900 dark:text-neutral-100 truncate">
                             {item.name}
                           </h3>
                           <span
@@ -644,26 +650,29 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
 
                         <button
                           type="button"
+                          role="checkbox"
+                          aria-checked={isSelected}
                           onClick={(e) => {
                             e.stopPropagation();
                             onToggleSelect(item.id);
                           }}
                           aria-label={item.name}
-                          className="text-neutral-300/75 hover:text-[#4cc2ff] transition-colors shrink-0 cursor-pointer"
+                          className={[
+                            "w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors cursor-pointer",
+                            isSelected
+                              ? "bg-[#0067c0] border-[#0067c0] text-white dark:bg-[#4cc2ff] dark:border-[#4cc2ff] dark:text-[#08121b]"
+                              : "border-slate-400 dark:border-white/30 bg-white/70 dark:bg-white/[0.03] hover:border-[#0067c0] dark:hover:border-[#4cc2ff]",
+                          ].join(" ")}
                         >
-                          {isSelected ? (
-                            <CheckSquare className="w-4 h-4 text-[#4cc2ff]" />
-                          ) : (
-                            <Square className="w-4 h-4" />
-                          )}
+                          {isSelected && <Check className="w-3 h-3 stroke-[2.6]" />}
                         </button>
                       </div>
 
                       {/* Compact Version Line */}
                       <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] min-w-0">
                         {hasUpdate ? (
-                          <span className="inline-flex items-center gap-1 text-[#4cc2ff] truncate">
-                            <span className="text-neutral-300/85">
+                          <span className="inline-flex items-center gap-1 text-[#0067c0] dark:text-[#4cc2ff] truncate">
+                            <span className="text-slate-500 dark:text-neutral-400">
                               {item.current_version ?? "?"}
                             </span>
                             <ArrowRight className="w-2.5 h-2.5 shrink-0" />
@@ -672,24 +681,24 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                             </span>
                           </span>
                         ) : (
-                          <span className="text-neutral-300/85 truncate">
+                          <span className="text-slate-500 dark:text-neutral-400 truncate">
                             {item.current_version ?? t.common.notInstalled}
                           </span>
                         )}
                       </div>
 
-                      <p className="mt-1.5 text-[11px] text-neutral-300/85 leading-relaxed line-clamp-2">
+                      <p className="mt-1.5 text-[11px] text-slate-600 dark:text-neutral-300/85 leading-relaxed line-clamp-2">
                         {item.description}
                       </p>
                     </div>
                   </div>
 
                   {/* Subtle Bottom Row */}
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.08]">
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-900/[0.08] dark:border-white/[0.1]">
                     <div className="flex items-center gap-1.5 min-w-0">
                       {item.affected_projects.length > 0 ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] text-neutral-200 bg-white/[0.08] border border-white/[0.11] px-1.5 py-0.5 rounded truncate max-w-[140px]">
-                          <FolderGit2 className="w-2.5 h-2.5 text-[#4cc2ff] shrink-0" />
+                        <span className="inline-flex items-center gap-1 text-[10px] text-slate-700 dark:text-neutral-200 bg-slate-900/[0.05] dark:bg-white/[0.07] border border-slate-900/[0.09] dark:border-white/[0.11] px-1.5 py-0.5 rounded truncate max-w-[140px]">
+                          <FolderGit2 className="w-2.5 h-2.5 text-[#0067c0] dark:text-[#4cc2ff] shrink-0" />
                           <span className="truncate">
                             {item.affected_projects[0]}
                             {item.affected_projects.length > 1
@@ -698,7 +707,7 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                           </span>
                         </span>
                       ) : (
-                        <span className="text-[10px] font-mono text-neutral-300/80 truncate">
+                        <span className="text-[10px] font-mono text-slate-500 dark:text-neutral-400 truncate">
                           {item.provider}
                         </span>
                       )}
@@ -733,14 +742,14 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                           className="glass-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] cursor-pointer"
                         >
                           {item.risk === "locked" ? (
-                            <Lock className="w-3 h-3 text-rose-400" />
+                            <Lock className="w-3 h-3 text-rose-600 dark:text-rose-400" />
                           ) : (
-                            <Sparkles className="w-3 h-3 text-amber-300" />
+                            <Sparkles className="w-3 h-3 text-amber-600 dark:text-amber-300" />
                           )}
                           <span>{t.common.aiHandle}</span>
                         </button>
                       ) : (
-                        <span className="text-[10px] text-emerald-300 inline-flex items-center gap-1 px-1">
+                        <span className="text-[10px] text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1 px-1">
                           <CheckCircle2 className="w-3 h-3" />
                           {t.common.upToDate}
                         </span>
@@ -754,7 +763,7 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                         }}
                         title={t.common.details}
                         aria-label={t.common.details}
-                        className="w-6 h-6 rounded-md flex items-center justify-center text-neutral-300/85 hover:text-white hover:bg-white/[0.1] transition-colors cursor-pointer"
+                        className="w-6 h-6 rounded-md flex items-center justify-center text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.1] transition-colors cursor-pointer"
                       >
                         <Info className="w-3.5 h-3.5" />
                       </button>
@@ -767,114 +776,120 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
         )
       ) : sortedStars.length === 0 ? (
         <div className="fluent-card rounded-xl py-12 px-6 flex flex-col items-center justify-center text-center">
-          <Star className="w-9 h-9 text-neutral-300/75 mb-2.5" />
-          <p className="text-sm font-semibold text-neutral-100">
+          <Star className="w-9 h-9 text-slate-400 dark:text-neutral-400 mb-2.5" />
+          <p className="text-sm font-semibold text-slate-900 dark:text-neutral-100">
             {t.common.noData}
           </p>
-          <p className="text-xs text-neutral-300/85 mt-1">
+          <p className="text-xs text-slate-600 dark:text-neutral-300/85 mt-1">
             {t.stars.subtitle}
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
-          {sortedStars.map((repo) => (
-            <article
-              key={repo.full_name}
-              className="fluent-card rounded-xl p-3.5 flex flex-col justify-between gap-2.5"
-            >
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0 text-[#4cc2ff]">
-                  <Star className="w-5 h-5" />
-                </div>
+          {sortedStars.map((repo) => {
+            const targetUrl = repo.latest_release_url || repo.url;
+            return (
+              <article
+                key={repo.full_name}
+                className="fluent-card rounded-xl p-3.5 flex flex-col justify-between gap-2.5"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-sky-500/12 border border-sky-600/25 dark:border-sky-400/30 flex items-center justify-center shrink-0 text-[#0067c0] dark:text-[#4cc2ff]">
+                    <Star className="w-5 h-5" />
+                  </div>
 
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1.5">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      {repo.has_unread_update && (
-                        <span
-                          title={t.stars.filterUnread}
-                          className="w-1.5 h-1.5 rounded-full bg-[#4cc2ff] shrink-0"
-                        />
-                      )}
-                      <a
-                        href={repo.latest_release_url || repo.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[13px] font-semibold text-neutral-100 hover:text-[#4cc2ff] truncate transition-colors"
-                      >
-                        {repo.full_name}
-                      </a>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        {repo.has_unread_update && (
+                          <span
+                            title={t.stars.filterUnread}
+                            className="w-1.5 h-1.5 rounded-full bg-[#0067c0] dark:bg-[#4cc2ff] shrink-0"
+                          />
+                        )}
+                        <a
+                          href={targetUrl}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            void openExternalUrl(targetUrl);
+                          }}
+                          className="text-[13px] font-semibold text-slate-900 dark:text-neutral-100 hover:text-[#0067c0] dark:hover:text-[#4cc2ff] truncate transition-colors cursor-pointer"
+                        >
+                          {repo.full_name}
+                        </a>
+                      </div>
+                      <span className="text-[10px] font-mono text-amber-600 dark:text-amber-300 shrink-0">
+                        ★ {formatStarCount(repo.stars)}
+                      </span>
                     </div>
-                    <span className="text-[10px] font-mono text-amber-300 shrink-0">
-                      ★ {formatStarCount(repo.stars)}
-                    </span>
-                  </div>
 
-                  <div className="mt-0.5 flex items-center gap-1.5 text-[11px] font-mono text-[#4cc2ff]">
-                    {repo.latest_release_tag ? (
-                      <span className="inline-flex items-center gap-1 truncate">
-                        <Tag className="w-2.5 h-2.5 shrink-0" />
-                        {repo.latest_release_tag}
+                    <div className="mt-0.5 flex items-center gap-1.5 text-[11px] font-mono text-[#0067c0] dark:text-[#4cc2ff]">
+                      {repo.latest_release_tag ? (
+                        <span className="inline-flex items-center gap-1 truncate">
+                          <Tag className="w-2.5 h-2.5 shrink-0" />
+                          {repo.latest_release_tag}
+                        </span>
+                      ) : repo.latest_commit_sha ? (
+                        <span className="inline-flex items-center gap-1 text-slate-600 dark:text-neutral-300/85">
+                          <GitCommit className="w-2.5 h-2.5 shrink-0" />
+                          {repo.latest_commit_sha.slice(0, 7)}
+                        </span>
+                      ) : null}
+                      <span className="text-slate-500 dark:text-neutral-400 text-[10px] ml-auto shrink-0">
+                        {formatRelativeTime(
+                          repo.latest_release_at || repo.pushed_at,
+                          lang,
+                          t.overview.justNow
+                        )}
                       </span>
-                    ) : repo.latest_commit_sha ? (
-                      <span className="inline-flex items-center gap-1 text-neutral-300/85">
-                        <GitCommit className="w-2.5 h-2.5 shrink-0" />
-                        {repo.latest_commit_sha.slice(0, 7)}
-                      </span>
-                    ) : null}
-                    <span className="text-neutral-300/75 text-[10px] ml-auto shrink-0">
-                      {formatRelativeTime(
-                        repo.latest_release_at || repo.pushed_at,
-                        lang,
-                        t.overview.justNow
-                      )}
-                    </span>
+                    </div>
+
+                    <p className="mt-1.5 text-[11px] text-slate-600 dark:text-neutral-300/85 leading-relaxed line-clamp-2">
+                      {repo.latest_commit_msg || repo.description || t.common.noData}
+                    </p>
                   </div>
-
-                  <p className="mt-1.5 text-[11px] text-neutral-300/85 leading-relaxed line-clamp-2">
-                    {repo.latest_commit_msg || repo.description || t.common.noData}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.08]">
-                <div className="flex items-center gap-1.5">
-                  {repo.deployment_tag && repo.deployment_tag !== "none" ? (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.09] border border-white/[0.12] text-neutral-200">
-                      {repo.deployment_tag === "nas"
-                        ? t.stars.deployNas
-                        : t.stars.deployLocal}
-                    </span>
-                  ) : (
-                    <span className="text-[10px] text-neutral-300/80">
-                      {repo.language ?? "GitHub"}
-                    </span>
-                  )}
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  {repo.has_unread_update && (
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-900/[0.08] dark:border-white/[0.1]">
+                  <div className="flex items-center gap-1.5">
+                    {repo.deployment_tag && repo.deployment_tag !== "none" ? (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-900/[0.05] dark:bg-white/[0.07] border border-slate-900/[0.09] dark:border-white/[0.11] text-slate-700 dark:text-neutral-200">
+                        {repo.deployment_tag === "nas"
+                          ? t.stars.deployNas
+                          : t.stars.deployLocal}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-slate-500 dark:text-neutral-400">
+                        {repo.language ?? "GitHub"}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    {repo.has_unread_update && (
+                      <button
+                        type="button"
+                        onClick={() => onMarkStarSeen(repo)}
+                        className="glass-btn inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] cursor-pointer"
+                      >
+                        <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                        <span>{t.stars.seen}</span>
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => onMarkStarSeen(repo)}
-                      className="glass-btn inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] cursor-pointer"
+                      onClick={() => onHandoffStar(repo)}
+                      className="glass-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] cursor-pointer"
                     >
-                      <Check className="w-3 h-3 text-emerald-400" />
-                      <span>{t.stars.seen}</span>
+                      <Sparkles className="w-3 h-3 text-[#0067c0] dark:text-[#4cc2ff]" />
+                      <span>{t.common.aiHandle}</span>
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => onHandoffStar(repo)}
-                    className="glass-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] cursor-pointer"
-                  >
-                    <Sparkles className="w-3 h-3 text-[#4cc2ff]" />
-                    <span>{t.common.aiHandle}</span>
-                  </button>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
 
@@ -882,10 +897,10 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
       {inspectedItem && (
         <div className="fixed inset-0 z-40 flex justify-end">
           <div
-            className="flex-1 bg-black/45 backdrop-blur-[2px]"
+            className="flex-1 bg-slate-900/20 dark:bg-black/45 backdrop-blur-[2px]"
             onClick={() => setInspectedId(null)}
           />
-          <aside className="fluent-surface w-full max-w-[400px] h-full border-l border-white/[0.14] flex flex-col overflow-hidden">
+          <aside className="fluent-surface w-full max-w-[400px] h-full !border-y-0 !border-r-0 border-l border-slate-900/[0.1] dark:border-white/[0.14] flex flex-col overflow-hidden">
             {(() => {
               const visual = getToolVisual(inspectedItem);
               const Icon = visual.icon;
@@ -900,7 +915,7 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
               return (
                 <>
                   {/* Drawer Header */}
-                  <div className="px-5 py-4 border-b border-white/[0.09] flex items-start justify-between gap-3">
+                  <div className="px-5 py-4 border-b border-slate-900/[0.08] dark:border-white/[0.1] flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 ${visual.boxClass}`}
@@ -908,13 +923,13 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                         <Icon className={`w-5 h-5 ${visual.iconClass}`} />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[10px] uppercase tracking-wider text-neutral-300/75">
+                        <p className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-neutral-400">
                           {t.drawer.inspectorTitle}
                         </p>
-                        <h2 className="text-[15px] font-semibold text-white truncate">
+                        <h2 className="text-[15px] font-semibold text-slate-900 dark:text-neutral-100 truncate">
                           {inspectedItem.name}
                         </h2>
-                        <p className="text-[11px] font-mono text-neutral-300/80 truncate mt-0.5">
+                        <p className="text-[11px] font-mono text-slate-500 dark:text-neutral-400 truncate mt-0.5">
                           {inspectedItem.provider} · {inspectedItem.package_ref}
                         </p>
                       </div>
@@ -925,7 +940,7 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                       onClick={() => setInspectedId(null)}
                       aria-label={t.common.close}
                       title={t.common.close}
-                      className="w-7 h-7 rounded-md flex items-center justify-center text-neutral-200 hover:text-white hover:bg-white/[0.1] transition-colors cursor-pointer"
+                      className="w-7 h-7 rounded-md flex items-center justify-center text-slate-600 dark:text-neutral-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.1] transition-colors cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -934,9 +949,9 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                   {/* Drawer Body */}
                   <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
                     {/* Version & Risk Strip */}
-                    <div className="rounded-xl bg-white/[0.05] border border-white/[0.1] p-3.5 space-y-2.5">
+                    <div className="rounded-xl bg-slate-900/[0.035] dark:bg-white/[0.05] border border-slate-900/[0.08] dark:border-white/[0.1] p-3.5 space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] text-neutral-300/85">
+                        <span className="text-[11px] text-slate-600 dark:text-neutral-300/85">
                           {t.drawer.currentVer} / {t.drawer.latestVer}
                         </span>
                         <span
@@ -947,13 +962,13 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                         </span>
                       </div>
                       <div className="flex items-center gap-2 font-mono text-xs flex-wrap">
-                        <span className="px-2 py-1 rounded bg-black/35 border border-white/[0.1] text-neutral-100">
+                        <span className="glass-well px-2 py-1 rounded text-slate-800 dark:text-neutral-100">
                           {inspectedItem.current_version ?? t.common.notInstalled}
                         </span>
                         {hasUpdate && (
                           <>
-                            <ArrowRight className="w-3.5 h-3.5 text-[#4cc2ff]" />
-                            <span className="px-2 py-1 rounded bg-[#4cc2ff]/18 border border-[#4cc2ff]/40 text-[#70d1ff] font-semibold">
+                            <ArrowRight className="w-3.5 h-3.5 text-[#0067c0] dark:text-[#4cc2ff]" />
+                            <span className="px-2 py-1 rounded bg-[#0067c0]/12 dark:bg-[#4cc2ff]/18 border border-[#0067c0]/30 dark:border-[#4cc2ff]/40 text-[#0067c0] dark:text-[#4cc2ff] font-semibold">
                               {inspectedItem.latest_version ?? "latest"}
                             </span>
                           </>
@@ -963,31 +978,31 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
 
                     {/* Description */}
                     <div>
-                      <h3 className="text-[11px] font-medium text-neutral-300/85 mb-1.5">
+                      <h3 className="text-[11px] font-medium text-slate-500 dark:text-neutral-400 mb-1.5">
                         {t.drawer.packageRef}
                       </h3>
-                      <p className="text-xs text-neutral-100 leading-relaxed">
+                      <p className="text-xs text-slate-800 dark:text-neutral-100 leading-relaxed">
                         {inspectedItem.description}
                       </p>
                     </div>
 
                     {/* Risk Reason */}
-                    <div className="rounded-xl bg-white/[0.05] border border-white/[0.1] p-3.5 space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-100">
+                    <div className="rounded-xl bg-slate-900/[0.035] dark:bg-white/[0.05] border border-slate-900/[0.08] dark:border-white/[0.1] p-3.5 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-neutral-100">
                         {inspectedItem.risk === "locked" ? (
-                          <Lock className="w-3.5 h-3.5 text-rose-400" />
+                          <Lock className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                         ) : inspectedItem.risk === "caution" ? (
-                          <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+                          <ShieldAlert className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                         ) : (
-                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                         )}
                         <span>{t.drawer.riskAssessment}</span>
                       </div>
-                      <p className="text-xs text-neutral-200/90 leading-relaxed">
+                      <p className="text-xs text-slate-600 dark:text-neutral-300/85 leading-relaxed">
                         {inspectedItem.risk_reason}
                       </p>
                       {inspectedItem.risk === "locked" && (
-                        <p className="text-[11px] text-rose-300 pt-1">
+                        <p className="text-[11px] text-rose-700 dark:text-rose-300 pt-1">
                           {t.drawer.lockedNotice}
                         </p>
                       )}
@@ -995,11 +1010,11 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
 
                     {/* Backup Hint */}
                     {inspectedItem.backup_hint && (
-                      <div className="rounded-xl bg-amber-500/[0.09] border border-amber-400/25 p-3.5 space-y-1">
-                        <h3 className="text-[11px] font-semibold text-amber-200">
+                      <div className="rounded-xl bg-amber-500/12 border border-amber-600/25 dark:border-amber-400/30 p-3.5 space-y-1">
+                        <h3 className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
                           {t.drawer.backupHint}
                         </h3>
-                        <p className="text-xs text-neutral-100 font-mono break-all">
+                        <p className="text-xs text-slate-800 dark:text-neutral-100 font-mono break-all">
                           {inspectedItem.backup_hint}
                         </p>
                       </div>
@@ -1007,11 +1022,11 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
 
                     {/* Affected Projects */}
                     <div>
-                      <h3 className="text-[11px] font-medium text-neutral-300/85 mb-2">
+                      <h3 className="text-[11px] font-medium text-slate-500 dark:text-neutral-400 mb-2">
                         {t.drawer.affectedProjects} ({inspectedItem.affected_projects.length})
                       </h3>
                       {inspectedItem.affected_projects.length === 0 ? (
-                        <p className="text-xs text-neutral-300/75">
+                        <p className="text-xs text-slate-500 dark:text-neutral-400">
                           {t.drawer.noAffected}
                         </p>
                       ) : (
@@ -1019,9 +1034,9 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                           {inspectedItem.affected_projects.map((proj) => (
                             <span
                               key={proj}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-white/[0.08] border border-white/[0.12] text-neutral-100"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-slate-900/[0.05] dark:bg-white/[0.07] border border-slate-900/[0.09] dark:border-white/[0.11] text-slate-800 dark:text-neutral-100"
                             >
-                              <FolderGit2 className="w-3 h-3 text-[#4cc2ff]" />
+                              <FolderGit2 className="w-3 h-3 text-[#0067c0] dark:text-[#4cc2ff]" />
                               {proj}
                             </span>
                           ))}
@@ -1032,10 +1047,10 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                     {/* Smoke Command */}
                     {inspectedItem.smoke_cmd && (
                       <div>
-                        <h3 className="text-[11px] font-medium text-neutral-300/85 mb-1.5">
+                        <h3 className="text-[11px] font-medium text-slate-500 dark:text-neutral-400 mb-1.5">
                           {t.drawer.smokeCmd}
                         </h3>
-                        <div className="rounded-lg bg-black/40 border border-white/[0.1] px-3 py-2 font-mono text-xs text-neutral-100 break-all">
+                        <div className="glass-well rounded-lg px-3 py-2 font-mono text-xs text-slate-800 dark:text-neutral-200 break-all">
                           $ {inspectedItem.smoke_cmd}
                         </div>
                       </div>
@@ -1045,9 +1060,14 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                     {inspectedItem.homepage && (
                       <a
                         href={inspectedItem.homepage}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs text-[#4cc2ff] hover:underline"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          if (inspectedItem.homepage) {
+                            void openExternalUrl(inspectedItem.homepage);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0067c0] dark:text-[#4cc2ff] hover:underline cursor-pointer"
                       >
                         <span>{t.common.openLink}</span>
                         <ExternalLink className="w-3 h-3" />
@@ -1056,7 +1076,7 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                   </div>
 
                   {/* Drawer Action Footer */}
-                  <div className="px-5 py-3.5 border-t border-white/[0.09] bg-black/25 flex items-center gap-2 flex-wrap">
+                  <div className="px-5 py-3.5 border-t border-slate-900/[0.08] dark:border-white/[0.1] bg-slate-900/[0.03] dark:bg-black/25 flex items-center gap-2 flex-wrap">
                     {canSafeUpdate && (
                       <button
                         type="button"
@@ -1096,9 +1116,9 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                         className="glass-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs disabled:opacity-55 cursor-pointer"
                       >
                         {isBusy ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#4cc2ff]" />
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0067c0] dark:text-[#4cc2ff]" />
                         ) : (
-                          <FlaskConical className="w-3.5 h-3.5 text-emerald-400" />
+                          <FlaskConical className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                         )}
                         <span>{t.common.smokeTest}</span>
                       </button>

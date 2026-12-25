@@ -40,18 +40,21 @@ const RISK_STYLE: Record<
   }
 > = {
   locked: {
-    badgeClass: "bg-rose-500/15 text-rose-200 border-rose-400/30",
-    dotClass: "bg-rose-400",
+    badgeClass:
+      "text-rose-700 dark:text-rose-300 bg-rose-500/12 border-rose-600/25 dark:border-rose-400/30",
+    dotClass: "bg-rose-600 dark:bg-rose-400",
     order: 0,
   },
   caution: {
-    badgeClass: "bg-amber-500/15 text-amber-200 border-amber-400/30",
-    dotClass: "bg-amber-400",
+    badgeClass:
+      "text-amber-700 dark:text-amber-300 bg-amber-500/12 border-amber-600/25 dark:border-amber-400/30",
+    dotClass: "bg-amber-600 dark:bg-amber-400",
     order: 1,
   },
   safe: {
-    badgeClass: "bg-emerald-500/15 text-emerald-200 border-emerald-400/30",
-    dotClass: "bg-emerald-400",
+    badgeClass:
+      "text-emerald-700 dark:text-emerald-300 bg-emerald-500/12 border-emerald-600/25 dark:border-emerald-400/30",
+    dotClass: "bg-emerald-600 dark:bg-emerald-400",
     order: 2,
   },
 };
@@ -147,12 +150,14 @@ export function ProjectsPanel({
       {/* Frosted Read-Only Notice Banner */}
       <div className="fluent-surface flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#4cc2ff]/35 bg-[#4cc2ff]/15 text-[#7cd4ff]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#0067c0]/25 bg-[#0067c0]/10 text-[#0067c0] dark:border-[#4cc2ff]/35 dark:bg-[#4cc2ff]/15 dark:text-[#4cc2ff]">
             <ShieldCheck className="h-4 w-4" />
           </div>
-          <p className="text-xs leading-relaxed text-neutral-100">{t.projects.readonlyBanner}</p>
+          <p className="text-xs leading-relaxed text-slate-900 dark:text-neutral-100">
+            {t.projects.readonlyBanner}
+          </p>
         </div>
-        <span className="shrink-0 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">
+        <span className="shrink-0 rounded-full border border-emerald-600/25 bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-400/30 dark:text-emerald-300">
           {isZh ? "零侵入保护" : "Zero-Mutation Guard"}
         </span>
       </div>
@@ -166,17 +171,17 @@ export function ProjectsPanel({
               {
                 id: "locked",
                 label: `${t.projects.filterLocked} · ${counts.locked}`,
-                dot: "bg-rose-400",
+                dot: "bg-rose-600 dark:bg-rose-400",
               },
               {
                 id: "caution",
                 label: `${t.projects.filterCaution} · ${counts.caution}`,
-                dot: "bg-amber-400",
+                dot: "bg-amber-600 dark:bg-amber-400",
               },
               {
                 id: "safe",
                 label: `${t.projects.filterSafe} · ${counts.safe}`,
-                dot: "bg-emerald-400",
+                dot: "bg-emerald-600 dark:bg-emerald-400",
               },
             ] as { id: RiskFilter; label: string; dot?: string }[]
           ).map((tab) => {
@@ -192,7 +197,9 @@ export function ProjectsPanel({
               >
                 {tab.dot && (
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${active ? "bg-[#08121b]" : tab.dot}`}
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      active ? "bg-white dark:bg-[#08121b]" : tab.dot
+                    }`}
                   />
                 )}
                 {tab.label}
@@ -201,19 +208,24 @@ export function ProjectsPanel({
           })}
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs text-neutral-300/85">
-          <Layers className="h-3.5 w-3.5 text-[#4cc2ff]" />
+        <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-neutral-300/85">
+          <Layers className="h-3.5 w-3.5 text-[#0067c0] dark:text-[#4cc2ff]" />
           <span>
             {isZh ? (
               <>
-                显示 <strong className="font-semibold text-white">{filteredProjects.length}</strong>{" "}
+                显示{" "}
+                <strong className="font-semibold text-slate-900 dark:text-neutral-100">
+                  {filteredProjects.length}
+                </strong>{" "}
                 / {projects.length} 个工作区项目
               </>
             ) : (
               <>
                 Showing{" "}
-                <strong className="font-semibold text-white">{filteredProjects.length}</strong> /{" "}
-                {projects.length} projects
+                <strong className="font-semibold text-slate-900 dark:text-neutral-100">
+                  {filteredProjects.length}
+                </strong>{" "}
+                / {projects.length} projects
               </>
             )}
           </span>
@@ -223,17 +235,17 @@ export function ProjectsPanel({
       {/* Project Cards Grid */}
       {filteredProjects.length === 0 ? (
         <div className="fluent-surface flex flex-col items-center justify-center rounded-xl px-6 py-14 text-center">
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.12] bg-white/[0.06] text-neutral-300">
+          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-900/[0.08] bg-slate-900/[0.04] text-slate-500 dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-neutral-300">
             <FolderOpen className="h-5 w-5" />
           </div>
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-neutral-100">
             {projects.length === 0
               ? t.projects.emptyTitle
               : isZh
                 ? "未匹配到工作区项目"
                 : t.common.noData}
           </h3>
-          <p className="mt-1 max-w-md text-xs text-neutral-300/85">
+          <p className="mt-1 max-w-md text-xs text-slate-600 dark:text-neutral-300/85">
             {projects.length === 0
               ? t.projects.emptyDesc
               : isZh
@@ -267,7 +279,7 @@ export function ProjectsPanel({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate text-[15px] font-semibold text-white">
+                        <h3 className="truncate text-[15px] font-semibold text-slate-900 dark:text-neutral-100">
                           {project.name}
                         </h3>
                         <span
@@ -278,7 +290,7 @@ export function ProjectsPanel({
                         </span>
                       </div>
                       <p
-                        className="mt-0.5 truncate font-mono text-[11px] text-neutral-300/85"
+                        className="mt-0.5 truncate font-mono text-[11px] text-slate-500 dark:text-neutral-400"
                         title={project.path}
                       >
                         {project.path}
@@ -299,8 +311,8 @@ export function ProjectsPanel({
                         }
                         className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                           project.has_lockfile
-                            ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-200"
-                            : "border-white/[0.12] bg-white/[0.06] text-neutral-300/85"
+                            ? "border-emerald-600/25 bg-emerald-500/12 text-emerald-700 dark:border-emerald-400/30 dark:text-emerald-300"
+                            : "border-slate-900/[0.08] bg-slate-900/[0.04] text-slate-500 dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-neutral-400"
                         }`}
                       >
                         <Lock className="h-3 w-3" />
@@ -318,8 +330,8 @@ export function ProjectsPanel({
                         }
                         className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                           project.is_git_repo
-                            ? "border-[#4cc2ff]/30 bg-[#4cc2ff]/15 text-[#7cd4ff]"
-                            : "border-white/[0.12] bg-white/[0.06] text-neutral-300/85"
+                            ? "border-[#0067c0]/25 bg-[#0067c0]/10 text-[#0067c0] dark:border-[#4cc2ff]/30 dark:bg-[#4cc2ff]/15 dark:text-[#4cc2ff]"
+                            : "border-slate-900/[0.08] bg-slate-900/[0.04] text-slate-500 dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-neutral-400"
                         }`}
                       >
                         {project.is_git_repo ? (
@@ -338,13 +350,13 @@ export function ProjectsPanel({
                       {project.stack.map((tech) => (
                         <span
                           key={tech}
-                          className="rounded-md border border-white/[0.12] bg-white/[0.07] px-2 py-0.5 text-[11px] font-medium text-neutral-100"
+                          className="rounded-md border border-slate-900/[0.08] bg-slate-900/[0.04] px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:border-white/[0.12] dark:bg-white/[0.07] dark:text-neutral-100"
                         >
                           {tech}
                         </span>
                       ))}
                       {project.linked_runtime_ids.length > 0 && (
-                        <span className="ml-auto text-[11px] text-neutral-300/85">
+                        <span className="ml-auto text-[11px] text-slate-500 dark:text-neutral-400">
                           {isZh
                             ? `关联组件 ${project.linked_runtime_ids.length}`
                             : `${project.linked_runtime_ids.length} linked runtimes`}
@@ -354,13 +366,13 @@ export function ProjectsPanel({
                   )}
 
                   {/* Concise / Expandable Redline Constraints */}
-                  <div className="rounded-lg border border-white/[0.1] bg-black/40 px-3 py-2.5">
+                  <div className="glass-well rounded-lg px-3 py-2.5">
                     <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-200">
+                      <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-neutral-200">
                         {project.risk === "locked" ? (
-                          <ShieldAlert className="h-3.5 w-3.5 text-rose-400" />
+                          <ShieldAlert className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
                         ) : (
-                          <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
+                          <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                         )}
                         <span>{t.projects.redlines}</span>
                       </div>
@@ -368,7 +380,7 @@ export function ProjectsPanel({
                         <button
                           type="button"
                           onClick={() => toggleExpandConstraints(project.id)}
-                          className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#7cd4ff] transition hover:text-white"
+                          className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#0067c0] transition hover:underline dark:text-[#4cc2ff]"
                         >
                           {isExpanded ? (
                             <>
@@ -387,7 +399,7 @@ export function ProjectsPanel({
                       )}
                     </div>
                     {visibleConstraints.length > 0 ? (
-                      <ul className="space-y-1 text-xs text-neutral-200">
+                      <ul className="space-y-1 text-xs text-slate-700 dark:text-neutral-200">
                         {visibleConstraints.map((constraint, idx) => (
                           <li key={idx} className="flex items-start gap-2 leading-relaxed">
                             <span
@@ -398,7 +410,7 @@ export function ProjectsPanel({
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-xs text-neutral-300/85">
+                      <p className="text-xs text-slate-600 dark:text-neutral-300/85">
                         {isZh
                           ? "未检测到特殊原生/混合编译红线，仍遵循只读锁定原则。"
                           : "No special native/hybrid build redlines detected; read-only guard remains active."}
@@ -407,13 +419,13 @@ export function ProjectsPanel({
                   </div>
 
                   {/* Editable Smoke Command */}
-                  <div className="rounded-lg border border-white/[0.1] bg-black/40 px-3 py-2.5">
+                  <div className="glass-well rounded-lg px-3 py-2.5">
                     <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-300/85">
-                        <Terminal className="h-3.5 w-3.5 text-[#4cc2ff]" />
+                      <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-neutral-300/85">
+                        <Terminal className="h-3.5 w-3.5 text-[#0067c0] dark:text-[#4cc2ff]" />
                         <span>{t.projects.smokeLabel}</span>
                         {hasOverride && (
-                          <span className="rounded border border-[#4cc2ff]/35 bg-[#4cc2ff]/15 px-1.5 py-0.5 text-[10px] text-[#7cd4ff]">
+                          <span className="rounded border border-[#0067c0]/25 bg-[#0067c0]/10 px-1.5 py-0.5 text-[10px] text-[#0067c0] dark:border-[#4cc2ff]/35 dark:bg-[#4cc2ff]/15 dark:text-[#4cc2ff]">
                             {isZh ? "已编辑" : "Edited"}
                           </span>
                         )}
@@ -423,7 +435,7 @@ export function ProjectsPanel({
                           <button
                             type="button"
                             onClick={() => resetCustomCmd(project.id)}
-                            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-neutral-300/85 transition hover:bg-white/[0.1] hover:text-white"
+                            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-slate-600 transition hover:bg-slate-900/[0.06] hover:text-slate-900 dark:text-neutral-300/85 dark:hover:bg-white/[0.1] dark:hover:text-neutral-100"
                             title={isZh ? "恢复默认冒烟命令" : "Reset to default smoke command"}
                           >
                             <RotateCcw className="h-3 w-3" />
@@ -434,7 +446,7 @@ export function ProjectsPanel({
                           <button
                             type="button"
                             onClick={() => startEditCmd(project)}
-                            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-neutral-300/85 transition hover:bg-white/[0.1] hover:text-[#7cd4ff]"
+                            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-slate-600 transition hover:bg-slate-900/[0.06] hover:text-[#0067c0] dark:text-neutral-300/85 dark:hover:bg-white/[0.1] dark:hover:text-[#4cc2ff]"
                           >
                             <Edit3 className="h-3 w-3" />
                             {isZh ? "编辑" : "Edit"}
@@ -443,7 +455,7 @@ export function ProjectsPanel({
                           <button
                             type="button"
                             onClick={() => commitEditCmd(project.id)}
-                            className="inline-flex items-center gap-1 rounded border border-[#4cc2ff]/45 bg-[#4cc2ff]/20 px-2 py-0.5 text-[11px] font-medium text-[#7cd4ff] transition hover:bg-[#4cc2ff]/30"
+                            className="inline-flex items-center gap-1 rounded border border-[#0067c0]/35 bg-[#0067c0]/12 px-2 py-0.5 text-[11px] font-medium text-[#0067c0] transition hover:bg-[#0067c0]/20 dark:border-[#4cc2ff]/45 dark:bg-[#4cc2ff]/20 dark:text-[#4cc2ff] dark:hover:bg-[#4cc2ff]/30"
                           >
                             <Check className="h-3 w-3" />
                             {isZh ? "应用" : "Apply"}
@@ -466,15 +478,16 @@ export function ProjectsPanel({
                             ? "例如：cargo check 或 npm run build -- --dry-run"
                             : "e.g. cargo check or npm run build -- --dry-run"
                         }
-                        className="w-full rounded-md border border-white/[0.14] bg-black/40 px-2.5 py-1.5 font-mono text-xs text-neutral-100 placeholder:text-neutral-400 focus:border-[#4cc2ff] focus:outline-none"
+                        className="glass-input w-full rounded-md px-2.5 py-1.5 font-mono text-xs"
                         autoFocus
                       />
                     ) : effectiveSmokeCmd ? (
-                      <code className="block overflow-x-auto whitespace-nowrap font-mono text-xs text-neutral-100">
-                        <span className="text-[#4cc2ff]">$</span> {effectiveSmokeCmd}
+                      <code className="block overflow-x-auto whitespace-nowrap font-mono text-xs text-slate-800 dark:text-neutral-100">
+                        <span className="text-[#0067c0] dark:text-[#4cc2ff]">$</span>{" "}
+                        {effectiveSmokeCmd}
                       </code>
                     ) : (
-                      <span className="text-xs text-neutral-300/85">
+                      <span className="text-xs text-slate-500 dark:text-neutral-400">
                         {isZh
                           ? "未配置默认命令，可点击「编辑」临时输入只读冒烟命令。"
                           : "No default smoke command configured. Click Edit to enter a temporary command."}
@@ -484,7 +497,7 @@ export function ProjectsPanel({
                 </div>
 
                 {/* Actions Footer */}
-                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5 border-t border-white/[0.1] pt-3">
+                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-900/[0.08] pt-3 dark:border-white/[0.1]">
                   <button
                     type="button"
                     disabled={isBusy || !effectiveSmokeCmd}
@@ -513,7 +526,7 @@ export function ProjectsPanel({
                     onClick={() => onHandoffProjectInternal(project)}
                     className="glass-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-45"
                   >
-                    <Bot className="h-3.5 w-3.5 text-amber-300" />
+                    <Bot className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" />
                     <span>{t.projects.internalEntry}</span>
                   </button>
                 </div>

@@ -35,25 +35,29 @@ function getActionMeta(
     case "direct_update":
       return {
         label: t.ledger.filterUpdate,
-        badgeClass: "border-[#4cc2ff]/35 bg-[#4cc2ff]/15 text-[#7cd4ff]",
+        badgeClass:
+          "border-[#0067c0]/25 bg-[#0067c0]/10 text-[#0067c0] dark:border-[#4cc2ff]/35 dark:bg-[#4cc2ff]/15 dark:text-[#4cc2ff]",
         icon: Wrench,
       };
     case "smoke_test":
       return {
         label: t.ledger.filterSmoke,
-        badgeClass: "border-emerald-400/30 bg-emerald-500/15 text-emerald-200",
+        badgeClass:
+          "text-emerald-700 dark:text-emerald-300 bg-emerald-500/12 border-emerald-600/25 dark:border-emerald-400/30",
         icon: FlaskConical,
       };
     case "ai_handoff":
       return {
         label: t.ledger.filterHandoff,
-        badgeClass: "border-violet-400/30 bg-violet-500/15 text-violet-200",
+        badgeClass:
+          "text-violet-700 dark:text-violet-300 bg-violet-500/12 border-violet-600/25 dark:border-violet-400/30",
         icon: Bot,
       };
     default:
       return {
         label: action,
-        badgeClass: "border-white/[0.14] bg-white/[0.08] text-neutral-100",
+        badgeClass:
+          "border-slate-900/[0.08] bg-slate-900/[0.04] text-slate-700 dark:border-white/[0.14] dark:bg-white/[0.08] dark:text-neutral-100",
         icon: Terminal,
       };
   }
@@ -143,11 +147,11 @@ export function LedgerPanel({ entries, onRefresh }: LedgerPanelProps) {
 
         <div className="flex items-center gap-3">
           <div className="hidden items-center gap-2 text-xs sm:flex">
-            <span className="font-medium text-emerald-300">
+            <span className="font-medium text-emerald-700 dark:text-emerald-300">
               {t.ledger.success} {stats.success}
             </span>
-            <span className="text-neutral-300/60">·</span>
-            <span className="font-medium text-rose-300">
+            <span className="text-slate-400 dark:text-neutral-400">·</span>
+            <span className="font-medium text-rose-700 dark:text-rose-300">
               {t.ledger.failed} {stats.failed}
             </span>
           </div>
@@ -156,7 +160,7 @@ export function LedgerPanel({ entries, onRefresh }: LedgerPanelProps) {
             onClick={onRefresh}
             className="glass-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium"
           >
-            <RefreshCw className="h-3.5 w-3.5 text-[#4cc2ff]" />
+            <RefreshCw className="h-3.5 w-3.5 text-[#0067c0] dark:text-[#4cc2ff]" />
             {t.common.refresh}
           </button>
         </div>
@@ -165,11 +169,13 @@ export function LedgerPanel({ entries, onRefresh }: LedgerPanelProps) {
       {/* Timeline List */}
       {filteredEntries.length === 0 ? (
         <div className="fluent-surface flex flex-col items-center justify-center rounded-xl px-6 py-14 text-center">
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.12] bg-white/[0.06] text-neutral-300">
+          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-900/[0.08] bg-slate-900/[0.04] text-slate-500 dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-neutral-300">
             <ClipboardList className="h-5 w-5" />
           </div>
-          <h3 className="text-sm font-semibold text-white">{t.ledger.empty}</h3>
-          <p className="mt-1 max-w-md text-xs text-neutral-300/85">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-neutral-100">
+            {t.ledger.empty}
+          </h3>
+          <p className="mt-1 max-w-md text-xs text-slate-600 dark:text-neutral-300/85">
             {isZh
               ? "当您执行直接更新、运行只读冒烟体检或发起 AI Agent 派单时，每一步变更详情与可复现的回滚命令都将自动归档于此。"
               : "Direct updates, read-only smoke checks, and AI handoffs are recorded here with one-click rollback commands."}
@@ -178,7 +184,7 @@ export function LedgerPanel({ entries, onRefresh }: LedgerPanelProps) {
       ) : (
         <div className="relative space-y-3 pl-0.5 sm:pl-2">
           {/* Vertical Timeline Spine */}
-          <div className="pointer-events-none absolute bottom-4 left-[13px] top-4 hidden w-px bg-white/[0.14] sm:block" />
+          <div className="pointer-events-none absolute bottom-4 left-[13px] top-4 hidden w-px bg-slate-900/[0.12] dark:bg-white/[0.14] sm:block" />
 
           {filteredEntries.map((entry) => {
             const actionMeta = getActionMeta(entry.action, t);
@@ -190,8 +196,10 @@ export function LedgerPanel({ entries, onRefresh }: LedgerPanelProps) {
               <div key={entry.id} className="relative flex gap-3 sm:pl-7">
                 {/* Timeline Status Dot */}
                 <span
-                  className={`absolute left-[9px] top-5 hidden h-2.5 w-2.5 rounded-full ring-4 ring-neutral-950/85 sm:block ${
-                    entry.success ? "bg-emerald-400" : "bg-rose-400"
+                  className={`absolute left-[9px] top-5 hidden h-2.5 w-2.5 rounded-full ring-4 ring-white/90 dark:ring-neutral-950/85 sm:block ${
+                    entry.success
+                      ? "bg-emerald-600 dark:bg-emerald-400"
+                      : "bg-rose-600 dark:bg-rose-400"
                   }`}
                 />
 
@@ -205,15 +213,17 @@ export function LedgerPanel({ entries, onRefresh }: LedgerPanelProps) {
                         {actionMeta.label}
                       </span>
 
-                      <span className="text-sm font-semibold text-white">
+                      <span className="text-sm font-semibold text-slate-900 dark:text-neutral-100">
                         {entry.target_name}
                       </span>
 
                       {hasVersions && (
-                        <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-black/40 px-2 py-0.5 font-mono text-[11px] text-neutral-200">
+                        <span className="glass-well inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:text-neutral-200">
                           <span>{entry.from_version || "—"}</span>
-                          <ArrowRight className="h-3 w-3 text-[#4cc2ff]" />
-                          <span className="text-[#7cd4ff]">{entry.to_version || "—"}</span>
+                          <ArrowRight className="h-3 w-3 text-[#0067c0] dark:text-[#4cc2ff]" />
+                          <span className="font-semibold text-[#0067c0] dark:text-[#4cc2ff]">
+                            {entry.to_version || "—"}
+                          </span>
                         </span>
                       )}
                     </div>
@@ -222,8 +232,8 @@ export function LedgerPanel({ entries, onRefresh }: LedgerPanelProps) {
                       <span
                         className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${
                           entry.success
-                            ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-200"
-                            : "border-rose-400/30 bg-rose-500/15 text-rose-200"
+                            ? "text-emerald-700 dark:text-emerald-300 bg-emerald-500/12 border-emerald-600/25 dark:border-emerald-400/30"
+                            : "text-rose-700 dark:text-rose-300 bg-rose-500/12 border-rose-600/25 dark:border-rose-400/30"
                         }`}
                       >
                         {entry.success ? (
@@ -234,28 +244,30 @@ export function LedgerPanel({ entries, onRefresh }: LedgerPanelProps) {
                         {entry.success ? t.ledger.success : t.ledger.failed}
                       </span>
 
-                      <span className="font-mono text-[11px] text-neutral-300/85">
+                      <span className="font-mono text-[11px] text-slate-500 dark:text-neutral-400">
                         {formatTimestamp(entry.timestamp, lang)}
                       </span>
                     </div>
                   </div>
 
                   {/* Summary */}
-                  <p className="mt-2 text-xs leading-relaxed text-neutral-200">{entry.summary}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-neutral-300/85">
+                    {entry.summary}
+                  </p>
 
                   {/* Rollback Command Box */}
                   {entry.rollback_cmd && (
-                    <div className="mt-3 flex flex-col gap-2 rounded-lg border border-amber-400/25 bg-black/40 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="glass-well mt-3 flex flex-col gap-2 rounded-lg border-amber-600/25 px-3 py-2 dark:border-amber-400/30 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex min-w-0 flex-1 items-center gap-2">
                         <RotateCcw
-                          className="h-3.5 w-3.5 shrink-0 text-amber-300"
+                          className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300"
                           aria-label={t.ledger.rollbackLabel}
                         />
-                        <span className="hidden shrink-0 text-[11px] font-medium text-neutral-300/85 md:inline">
+                        <span className="hidden shrink-0 text-[11px] font-medium text-slate-600 dark:text-neutral-300/85 md:inline">
                           {t.ledger.rollbackLabel}
                           {isZh ? "：" : ":"}
                         </span>
-                        <code className="overflow-x-auto whitespace-nowrap font-mono text-xs text-amber-100">
+                        <code className="overflow-x-auto whitespace-nowrap font-mono text-xs text-amber-800 dark:text-amber-200">
                           {entry.rollback_cmd}
                         </code>
                       </div>
@@ -265,7 +277,7 @@ export function LedgerPanel({ entries, onRefresh }: LedgerPanelProps) {
                         onClick={() => handleCopyRollback(entry)}
                         className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition ${
                           isCopied
-                            ? "border border-emerald-400/45 bg-emerald-500/20 text-emerald-100"
+                            ? "border border-emerald-600/25 bg-emerald-500/12 text-emerald-700 dark:border-emerald-400/30 dark:text-emerald-300"
                             : "glass-pill"
                         }`}
                       >

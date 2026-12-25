@@ -20,16 +20,36 @@ import type {
 } from "./types";
 
 export type GlassBackdrop = "acrylic" | "mica" | "tabbed";
+export type ThemePreference = "system" | "light" | "dark";
 
 export function isTauriEnv(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
 
-export async function setWindowBackdrop(material: GlassBackdrop): Promise<string> {
+export async function setWindowBackdrop(
+  material: GlassBackdrop,
+  theme?: ThemePreference
+): Promise<string> {
   if (!isTauriEnv()) {
     return material;
   }
-  return invoke<string>("set_window_backdrop", { material });
+  return invoke<string>("set_window_backdrop", { material, theme: theme ?? null });
+}
+
+export async function openExternalUrl(url: string): Promise<void> {
+  if (!url) return;
+  if (!isTauriEnv()) {
+    window.open(url, "_blank", "noopener,noreferrer");
+    return;
+  }
+  await invoke<void>("open_external_url", { url });
+}
+
+export async function testNasFeed(source: string): Promise<DependencyItem[]> {
+  if (!isTauriEnv()) {
+    return [];
+  }
+  return invoke<DependencyItem[]>("test_nas_feed", { source });
 }
 
 export async function minimizeWindow(): Promise<void> {
@@ -380,22 +400,22 @@ const mockProjects: WorkspaceProject[] = [
 
 let mockStars: StarredRepo[] = [
   {
-    full_name: "luolangaga/tubatools",
-    description: "开源轻量级 Windows 硬件检测与极客工具箱，WinUI 3 模块化卡片架构。",
-    url: "https://github.com/luolangaga/tubatools",
-    stars: 4820,
-    language: "C#",
+    full_name: "astral-sh/uv",
+    description: "An extremely fast Python package and project manager, written in Rust.",
+    url: "https://github.com/astral-sh/uv",
+    stars: 52400,
+    language: "Rust",
     pushed_at: nowIso(45),
-    latest_release_tag: "v2.4.0",
-    latest_release_name: "v2.4.0 — Win11 Fluent Acrylic UI Refresh",
-    latest_release_url: "https://github.com/luolangaga/tubatools/releases/tag/v2.4.0",
+    latest_release_tag: "0.13.15",
+    latest_release_name: "uv 0.13.15",
+    latest_release_url: "https://github.com/astral-sh/uv/releases/tag/0.13.15",
     latest_release_at: nowIso(60),
-    latest_commit_sha: "a91f3c2",
-    latest_commit_msg: "feat: refine dark acrylic glass surface and navigation view",
+    latest_commit_sha: "4beab08",
+    latest_commit_msg: "perf: improve lockfile resolution speed on Windows",
     has_unread_update: true,
-    seen_version: "v2.3.1",
+    seen_version: "0.13.12",
     deployment_tag: "local",
-    local_path: "C:\\Projects\\Refs\\tubatools",
+    local_path: null,
   },
   {
     full_name: "tauri-apps/tauri",

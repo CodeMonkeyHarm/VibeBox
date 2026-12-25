@@ -13,19 +13,29 @@ pub fn config_file_path() -> PathBuf {
 }
 
 pub fn default_config() -> AppConfig {
-    let blender_smoke_cmd = dirs::data_local_dir().and_then(|local| {
-        let base = local.join("Programs").join("Blender Foundation");
-        let entries = fs::read_dir(&base).ok()?;
-        let mut versions: Vec<PathBuf> = entries
-            .flatten()
-            .map(|e| e.path().join("blender.exe"))
-            .filter(|p| p.exists())
-            .collect();
-        versions.sort();
-        versions
+    let blender_smoke_cmd = {
+        let mut candidates: Vec<PathBuf> = Vec::new();
+        for root in [
+            Some(PathBuf::from(r"C:\Program Files\Blender Foundation")),
+            dirs::data_local_dir().map(|d| d.join("Programs").join("Blender Foundation")),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            if let Ok(entries) = fs::read_dir(&root) {
+                for entry in entries.flatten() {
+                    let exe = entry.path().join("blender.exe");
+                    if exe.exists() {
+                        candidates.push(exe);
+                    }
+                }
+            }
+        }
+        candidates.sort();
+        candidates
             .last()
             .map(|p| format!("\"{}\" --version", p.display()))
-    });
+    };
 
     AppConfig {
         workspace_roots: Vec::new(),

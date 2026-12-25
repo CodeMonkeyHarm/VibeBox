@@ -1,9 +1,14 @@
 {
   "name": "vibebox",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.0",
   "type": "module",
-  "description": "VibeBox — Developer & Vibe Coding Dependency Radar, Project Redline Guard & AI Agent Handoff Toolbox",
+  "description": "灵匣 (VibeBox) — Developer & Vibe Coding Dependency Radar, Project Redline Guard & AI Agent Handoff Toolbox",
+  "author": "CodeMonkeyHarm",
+  "contributors": [
+    "CodeMonkeyHarm",
+    "Antigravity (Vibe Coding Co-Author)"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

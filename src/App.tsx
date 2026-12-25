@@ -46,7 +46,7 @@ function depToHandoff(item: DependencyItem): HandoffRequestItem {
 const BACKDROP_ORDER: GlassBackdrop[] = ["acrylic", "mica", "tabbed"];
 
 export default function App() {
-  const { t, lang } = useI18n();
+  const { t, lang, themeMode, resolvedTheme } = useI18n();
   const [activeTab, setActiveTab] = useState<NavTab>("overview");
   const [searchQuery, setSearchQuery] = useState("");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -85,14 +85,18 @@ export default function App() {
     async (material: GlassBackdrop) => {
       setBackdrop(material);
       try {
-        await api.setWindowBackdrop(material);
+        await api.setWindowBackdrop(material, themeMode);
         showToast(`${t.backdrop.switched}${t.backdrop[material]}`, "ok");
       } catch (err) {
         showToast(`${String(err)}`, "err");
       }
     },
-    [showToast, t.backdrop]
+    [showToast, t.backdrop, themeMode]
   );
+
+  useEffect(() => {
+    void api.setWindowBackdrop(backdrop, resolvedTheme).catch(() => {});
+  }, [backdrop, resolvedTheme]);
 
   const handleCycleBackdrop = useCallback(() => {
     const idx = BACKDROP_ORDER.indexOf(backdrop);
@@ -465,7 +469,7 @@ export default function App() {
   );
 
   const shellClasses = [
-    "flex flex-col h-screen w-screen overflow-hidden text-neutral-100 select-none",
+    "flex flex-col h-screen w-screen overflow-hidden text-slate-900 dark:text-neutral-100 select-none",
     api.isTauriEnv() ? "glass-shell" : "browser-glass-fallback",
     fastMode ? "fast-mode" : "",
   ].join(" ");
@@ -623,9 +627,11 @@ export default function App() {
           {/* Floating Batch AI Handoff Bar */}
           {selectedItems.length > 0 && (
             <div className="absolute bottom-14 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-2 rounded-full fluent-surface shadow-2xl">
-              <span className="text-xs text-neutral-100 font-medium pl-1">
+              <span className="text-xs text-slate-800 dark:text-neutral-100 font-medium pl-1">
                 {t.common.selectedPrefix}{" "}
-                <span className="text-[#4cc2ff] font-bold">{selectedItems.length}</span>{" "}
+                <span className="text-[#0067c0] dark:text-[#4cc2ff] font-bold">
+                  {selectedItems.length}
+                </span>{" "}
                 {t.common.selectedSuffix}
               </span>
               <button
@@ -637,7 +643,7 @@ export default function App() {
               </button>
               <button
                 onClick={() => setSelectedIds(new Set())}
-                className="text-xs text-neutral-300 hover:text-white px-2 py-1"
+                className="text-xs text-slate-500 dark:text-neutral-300 hover:text-slate-900 dark:hover:text-white px-2 py-1"
               >
                 {t.common.cancel}
               </button>
@@ -649,8 +655,8 @@ export default function App() {
             <div
               className={`fixed top-14 right-5 z-50 px-3.5 py-2 rounded-xl text-xs font-medium fluent-surface ${
                 toast.kind === "ok"
-                  ? "border-emerald-400/40 text-emerald-200"
-                  : "border-rose-400/40 text-rose-200"
+                  ? "border-emerald-500/40 text-emerald-700 dark:text-emerald-200"
+                  : "border-rose-500/40 text-rose-700 dark:text-rose-200"
               }`}
             >
               {toast.text}

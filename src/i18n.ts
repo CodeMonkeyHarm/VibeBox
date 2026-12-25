@@ -1,8 +1,28 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 export type Language = "zh-CN" | "en";
+export type ThemeMode = "system" | "light" | "dark";
 
 const STORAGE_KEY = "vibebox.language";
+const THEME_STORAGE_KEY = "vibebox.theme";
+
+function detectInitialTheme(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "system" || saved === "light" || saved === "dark") return saved;
+    return "system";
+  } catch {
+    return "system";
+  }
+}
+
+function getSystemIsDark(): boolean {
+  try {
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  } catch {
+    return false;
+  }
+}
 
 function detectInitialLanguage(): Language {
   try {
@@ -193,10 +213,15 @@ export const translations = {
       sectionAppearance: "外观与语言",
       languageTitle: "界面语言 / Language",
       languageDesc: "中文模式首页显示「灵匣」，英文模式自动显示「VibeBox」",
+      themeTitle: "色彩主题模式",
+      themeDesc: "浅色模式采用明亮珍珠白毛玻璃，深色模式采用深邃曜石玻璃，支持自动跟随 Windows 11 系统主题",
+      themeSystem: "跟随系统",
+      themeLight: "浅色模式",
+      themeDark: "深色模式",
       backdropTitle: "Windows 11 玻璃材质",
       backdropDesc: "实时切换窗口底层透明玻璃渲染材质（毛玻璃 / 云母）",
       fastModeTitle: "快速模式 (Fast Mode)",
-      fastModeDesc: "禁用毛玻璃滤镜与卡片动画，参考图吧工具箱 CE 降低低配设备占用",
+      fastModeDesc: "禁用毛玻璃模糊滤镜与过渡动画，降低低功耗或核显设备的渲染开销",
       sectionStartup: "启动与 AI 派单",
       autostartTitle: "Windows 开机自启",
       autostartDesc: "开机自动静默体检一次并驻留系统托盘，不频繁打扰",
@@ -212,8 +237,10 @@ export const translations = {
       add: "添加",
       npmTitle: "全局 npm AI CLI 监控列表",
       npmDesc: "使用逗号或换行分隔（如 pnpm, @openai/codex）",
-      nasTitle: "NAS JSON 订阅源路径（可选）",
-      nasPlaceholder: "例如：D:\\Sync\\vibebox-nas-feed.json",
+      nasTitle: "NAS 订阅源（本地 JSON 路径或 WUD / Argus HTTP 地址）",
+      nasPlaceholder: "例如：http://192.168.1.100:3000/api/containers 或 D:\\Sync\\nas.json",
+      nasTestBtn: "测试连接",
+      nasTesting: "连接测试中...",
       tokenTitle: "GitHub Token 备选填项（可选）",
       tokenDesc: "留空则默认优先复用本机已登录的 gh CLI 凭证",
       savedHint: "配置已保存至 ~/.vibebox/config.toml",
@@ -416,10 +443,15 @@ export const translations = {
       sectionAppearance: "Appearance & Language",
       languageTitle: "Interface Language / 语言",
       languageDesc: "Displays 'VibeBox' in English mode and '灵匣' in Chinese mode",
+      themeTitle: "Color Theme",
+      themeDesc: "Luminous pearl glass in Light mode, obsidian glass in Dark mode, or follow Windows 11 automatically",
+      themeSystem: "System",
+      themeLight: "Light",
+      themeDark: "Dark",
       backdropTitle: "Windows 11 Glass Material",
       backdropDesc: "Switch native window translucency live (Acrylic / Mica / Tabbed)",
       fastModeTitle: "Fast Mode",
-      fastModeDesc: "Disable blur filters and animations for ultra-light resource usage",
+      fastModeDesc: "Disable blur filters and transitions to minimize GPU and power usage",
       sectionStartup: "Startup & AI Handoff",
       autostartTitle: "Launch at Windows Startup",
       autostartDesc: "Perform one quiet startup check and stay in the system tray",
@@ -435,8 +467,10 @@ export const translations = {
       add: "Add",
       npmTitle: "Global npm AI CLIs",
       npmDesc: "Comma or newline separated (e.g. pnpm, @openai/codex)",
-      nasTitle: "NAS JSON Feed Path (Optional)",
-      nasPlaceholder: "e.g. D:\\Sync\\vibebox-nas-feed.json",
+      nasTitle: "NAS Feed (Local JSON Path or WUD / Argus HTTP URL)",
+      nasPlaceholder: "e.g. http://192.168.1.100:3000/api/containers or D:\\Sync\\nas.json",
+      nasTestBtn: "Test Connection",
+      nasTesting: "Testing...",
       tokenTitle: "GitHub Token Fallback (Optional)",
       tokenDesc: "Leave blank to automatically use your authenticated gh CLI",
       savedHint: "Saved to ~/.vibebox/config.toml",
@@ -470,6 +504,10 @@ interface I18nContextValue {
   lang: Language;
   setLang: (next: Language) => void;
   toggleLang: () => void;
+  themeMode: ThemeMode;
+  resolvedTheme: "light" | "dark";
+  setThemeMode: (next: ThemeMode) => void;
+  cycleThemeMode: () => void;
   t: TranslationBundle;
 }
 
@@ -477,6 +515,19 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLangState] = useState<Language>(detectInitialLanguage);
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(detectInitialTheme);
+  const [systemDark, setSystemDark] = useState<boolean>(getSystemIsDark);
+
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const listener = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", listener);
+    return () => mq.removeEventListener("change", listener);
+  }, []);
+
+  const resolvedTheme: "light" | "dark" =
+    themeMode === "system" ? (systemDark ? "dark" : "light") : themeMode;
 
   const setLang = useCallback((next: Language) => {
     setLangState(next);
@@ -491,14 +542,51 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setLang(lang === "zh-CN" ? "en" : "zh-CN");
   }, [lang, setLang]);
 
+  const setThemeMode = useCallback((next: ThemeMode) => {
+    setThemeModeState(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const cycleThemeMode = useCallback(() => {
+    const order: ThemeMode[] = ["system", "light", "dark"];
+    const next = order[(order.indexOf(themeMode) + 1) % order.length];
+    setThemeMode(next);
+  }, [setThemeMode, themeMode]);
+
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title = translations[lang].brandName;
   }, [lang]);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    if (resolvedTheme === "dark") {
+      root.classList.add("dark");
+      root.dataset.theme = "dark";
+    } else {
+      root.classList.remove("dark");
+      root.dataset.theme = "light";
+    }
+  }, [resolvedTheme]);
+
   return React.createElement(
     I18nContext.Provider,
-    { value: { lang, setLang, toggleLang, t: translations[lang] } },
+    {
+      value: {
+        lang,
+        setLang,
+        toggleLang,
+        themeMode,
+        resolvedTheme,
+        setThemeMode,
+        cycleThemeMode,
+        t: translations[lang],
+      },
+    },
     children
   );
 };

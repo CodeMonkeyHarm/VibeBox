@@ -14,11 +14,37 @@ use tauri::{
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     utils::config::WindowEffectsConfig,
     window::{Color, Effect, EffectState},
-    Manager,
+    Manager, Theme,
 };
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 
-fn apply_glass_effect(window: &tauri::WebviewWindow, material: &str) -> Result<(), String> {
+fn resolve_is_light(window: &tauri::WebviewWindow, theme_pref: Option<&str>) -> bool {
+    match theme_pref {
+        Some("light") => true,
+        Some("dark") => false,
+        _ => matches!(window.theme(), Ok(Theme::Light)),
+    }
+}
+
+fn apply_glass_effect(
+    window: &tauri::WebviewWindow,
+    material: &str,
+    theme_pref: Option<&str>,
+) -> Result<(), String> {
+    let os_theme = match theme_pref {
+        Some("light") => Some(Theme::Light),
+        Some("dark") => Some(Theme::Dark),
+        _ => None,
+    };
+    let _ = window.set_theme(os_theme);
+
+    let is_light = resolve_is_light(window, theme_pref);
+    let acrylic_color = if is_light {
+        Color(244, 247, 252, 206)
+    } else {
+        Color(16, 18, 22, 215)
+    };
+
     let config = match material {
         "mica" => WindowEffectsConfig {
             effects: vec![Effect::Mica],
@@ -33,7 +59,7 @@ fn apply_glass_effect(window: &tauri::WebviewWindow, material: &str) -> Result<(
         _ => WindowEffectsConfig {
             effects: vec![Effect::Acrylic],
             state: Some(EffectState::Active),
-            color: Some(Color(16, 18, 22, 212)),
+            color: Some(acrylic_color),
             ..Default::default()
         },
     };
@@ -43,12 +69,53 @@ fn apply_glass_effect(window: &tauri::WebviewWindow, material: &str) -> Result<(
 }
 
 #[tauri::command]
-fn set_window_backdrop(app: tauri::AppHandle, material: String) -> Result<String, String> {
+fn set_window_backdrop(
+    app: tauri::AppHandle,
+    material: String,
+    theme: Option<String>,
+) -> Result<String, String> {
     let win = app
         .get_webview_window("main")
         .ok_or_else(|| "Main window not found".to_string())?;
-    apply_glass_effect(&win, &material)?;
+    apply_glass_effect(&win, &material, theme.as_deref())?;
     Ok(material)
+}
+
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    let trimmed = url.trim();
+    if !(trimmed.starts_with("https://") || trimmed.starts_with("http://")) {
+        return Err("Only http/https URLs are permitted".to_string());
+    }
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        std::process::Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", trimmed])
+            .creation_flags(0x08000000)
+            .spawn()
+            .map_err(|e| format!("Failed to open browser: {e}"))?;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(trimmed)
+            .spawn()
+            .map_err(|e| format!("Failed to open browser: {e}"))?;
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(trimmed)
+            .spawn()
+            .map_err(|e| format!("Failed to open browser: {e}"))?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+async fn test_nas_feed(source: String) -> Result<Vec<DependencyItem>, String> {
+    providers::toolchain::fetch_nas_feed_items(&source).await
 }
 
 #[tauri::command]
@@ -165,17 +232,17 @@ pub fn run() {
         ))
         .setup(|app| {
             if let Some(win) = app.get_webview_window("main") {
-                let _ = apply_glass_effect(&win, "acrylic");
+                let _ = apply_glass_effect(&win, "acrylic", None);
             }
 
             let show_item =
-                MenuItem::with_id(app, "show", "打开 VibeBox 工具箱", true, None::<&str>)?;
-            let quit_item = MenuItem::with_id(app, "quit", "退出 VibeBox", true, None::<&str>)?;
+                MenuItem::with_id(app, "show", "打开灵匣 (VibeBox)", true, None::<&str>)?;
+            let quit_item = MenuItem::with_id(app, "quit", "退出灵匣 (VibeBox)", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_item, &quit_item])?;
 
             let mut tray_builder = TrayIconBuilder::new()
                 .menu(&menu)
-                .tooltip("VibeBox — 开发者依赖防崩工具箱")
+                .tooltip("灵匣 (VibeBox) — 开发者依赖防崩工具箱")
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => {
                         if let Some(win) = app.get_webview_window("main") {
@@ -213,6 +280,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             set_window_backdrop,
+            open_external_url,
+            test_nas_feed,
             scan_all,
             fetch_stars,
             mark_star_seen,
