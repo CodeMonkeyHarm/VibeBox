@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    font-family: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+  }
+
+  html,
+  body,
+  #root {
+    background: transparent !important;
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    color: #f3f3f3;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
+}
+
+/* Browser-only fallback backdrop when previewing outside Tauri */
+.browser-glass-fallback {
+  background:
+    radial-gradient(circle at 22% 14%, rgba(76, 194, 255, 0.12), transparent 44%),
+    radial-gradient(circle at 82% 20%, rgba(20, 184, 166, 0.11), transparent 40%),
+    #181818;
+}
+
+/* WinUI 3 Community TubaToolbox Neutral Smoky Transparent Glass */
+.glass-shell {
+  background: rgba(24, 24, 24, 0.36);
+}
+
+.glass-canvas {
+  background: rgba(28, 28, 28, 0.44);
+  border-top: 1px solid rgba(255, 255, 255, 0.075);
+  border-left: 1px solid rgba(255, 255, 255, 0.065);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.fluent-surface {
+  background: rgba(34, 34, 34, 0.72);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 14px 36px -12px rgba(0, 0, 0, 0.62);
+}
+
+.fluent-hero-card {
+  background: rgba(30, 30, 30, 0.62);
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 8px 24px -10px rgba(0, 0, 0, 0.55);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.fluent-hero-card:hover {
+  background: rgba(42, 42, 42, 0.72);
+  border-color: rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+.fluent-card {
+  background: rgba(255, 255, 255, 0.048);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  border: 1px solid rgba(255, 255, 255, 0.078);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.fluent-card:hover {
+  background: rgba(255, 255, 255, 0.082);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 8px 22px -10px rgba(0, 0, 0, 0.48);
+}
+
+.glass-pill-active {
+  background: #4cc2ff;
+  color: #0b141c;
+  font-weight: 600;
+  border: 1px solid rgba(153, 224, 255, 0.6);
+  box-shadow: 0 4px 14px -4px rgba(76, 194, 255, 0.45);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.06);
+  color: #d4d4d4;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+}
+
+.glass-pill:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.glass-btn {
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: #e5e5e5;
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+.glass-btn:hover {
+  background: rgba(255, 255, 255, 0.125);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.glass-btn-accent {
+  background: #4cc2ff;
+  color: #09131c;
+  border: 1px solid rgba(163, 226, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  font-weight: 600;
+  transition: background-color 130ms ease, transform 130ms ease;
+}
+
+.glass-btn-accent:hover {
+  background: #6bd0ff;
+}
+
+/* Fast Mode (just like Community TubaToolbox): disables blur/motion */
+.fast-mode .fluent-card,
+.fast-mode .fluent-hero-card,
+.fast-mode .fluent-surface {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: none !important;
+}
