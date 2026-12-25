@@ -14,6 +14,7 @@ import {
   Star,
   Tag,
 } from "lucide-react";
+import { useI18n, type Language } from "../i18n";
 import type { StarredRepo } from "../types";
 
 export interface StarRadarPanelProps {
@@ -29,28 +30,23 @@ export interface StarRadarPanelProps {
 
 type StarFilter = "all" | "unread" | "local" | "nas";
 
-const DEPLOYMENT_OPTIONS: { value: string; label: string }[] = [
-  { value: "none", label: "关注" },
-  { value: "local", label: "本机" },
-  { value: "nas", label: "NAS" },
-];
-
 function formatStarCount(n: number): string {
   if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
   return String(n);
 }
 
-function formatDate(iso: string | null | undefined): string {
-  if (!iso) return "未知时间";
+function formatDate(iso: string | null | undefined, lang: Language): string {
+  const isZh = lang === "zh-CN";
+  if (!iso) return isZh ? "未知时间" : "Unknown";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   const diffMs = Date.now() - d.getTime();
   const diffHours = Math.floor(diffMs / 3_600_000);
   const diffDays = Math.floor(diffMs / 86_400_000);
-  if (diffHours < 1) return "刚刚";
-  if (diffHours < 24) return `${diffHours} 小时前`;
-  if (diffDays < 30) return `${diffDays} 天前`;
-  return d.toLocaleDateString("zh-CN", {
+  if (diffHours < 1) return isZh ? "刚刚" : "Just now";
+  if (diffHours < 24) return isZh ? `${diffHours} 小时前` : `${diffHours}h ago`;
+  if (diffDays < 30) return isZh ? `${diffDays} 天前` : `${diffDays}d ago`;
+  return d.toLocaleDateString(isZh ? "zh-CN" : "en-US", {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -58,7 +54,7 @@ function formatDate(iso: string | null | undefined): string {
 }
 
 function getLanguageDotColor(language: string | null): string {
-  if (!language) return "bg-neutral-400";
+  if (!language) return "bg-neutral-300";
   const key = language.toLowerCase();
   if (key.includes("typescript")) return "bg-[#4cc2ff]";
   if (key.includes("javascript")) return "bg-amber-300";
@@ -80,7 +76,15 @@ export function StarRadarPanel({
   onSetDeployment,
   onHandoffStar,
 }: StarRadarPanelProps) {
+  const { lang, t } = useI18n();
+  const isZh = lang === "zh-CN";
   const [filter, setFilter] = useState<StarFilter>("all");
+
+  const deploymentOptions: { value: string; label: string }[] = [
+    { value: "none", label: t.stars.deployNone },
+    { value: "local", label: t.stars.deployLocal },
+    { value: "nas", label: t.stars.deployNas },
+  ];
 
   const stats = useMemo(() => {
     let unread = 0;
@@ -122,24 +126,24 @@ export function StarRadarPanel({
 
   const filterLabel =
     filter === "all"
-      ? "全部仓库"
+      ? t.stars.filterAll
       : filter === "unread"
-        ? "未读新动态"
+        ? t.stars.filterUnread
         : filter === "local"
-          ? "本机已部署"
-          : "NAS 已部署";
+          ? t.stars.filterLocal
+          : t.stars.filterNas;
 
   return (
     <div className="space-y-4">
-      {/* Centered TubaToolbox-style Sky-Blue Pill Switcher */}
+      {/* Centered Sky-Blue Pill Switcher */}
       <div className="flex justify-center pt-0.5">
         <div className="inline-flex flex-wrap items-center justify-center gap-2">
           {(
             [
-              { id: "all", label: "全部", count: stats.total, icon: Star },
-              { id: "unread", label: "未读新动态", count: stats.unread, icon: Sparkles },
-              { id: "local", label: "本机已部署", count: stats.local, icon: Laptop },
-              { id: "nas", label: "NAS 已部署", count: stats.nas, icon: Server },
+              { id: "all", label: t.stars.filterAll, count: stats.total, icon: Star },
+              { id: "unread", label: t.stars.filterUnread, count: stats.unread, icon: Sparkles },
+              { id: "local", label: t.stars.filterLocal, count: stats.local, icon: Laptop },
+              { id: "nas", label: t.stars.filterNas, count: stats.nas, icon: Server },
             ] as {
               id: StarFilter;
               label: string;
@@ -163,8 +167,8 @@ export function StarRadarPanel({
                 <span
                   className={`rounded-full px-1.5 py-0.2 text-[10px] ${
                     active
-                      ? "bg-black/15 text-[#09131c]"
-                      : "bg-white/[0.08] text-neutral-300"
+                      ? "bg-black/15 text-[#08121b]"
+                      : "bg-white/[0.1] text-neutral-100"
                   }`}
                 >
                   {tab.count}
@@ -178,16 +182,20 @@ export function StarRadarPanel({
         </div>
       </div>
 
-      {/* Section Header Row (matching TubaToolbox "全部工具 · N 个") */}
+      {/* Section Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-0.5">
-        <div className="flex items-center gap-2 text-xs text-neutral-400">
-          <span className="font-semibold text-neutral-100">{filterLabel}</span>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-300/85">
+          <span className="font-semibold text-white">{filterLabel}</span>
           <span>·</span>
-          <span>{filteredStars.length} 个仓库</span>
+          <span>
+            {t.stars.totalPrefix} {filteredStars.length} {t.stars.totalSuffix}
+          </span>
           {stats.unread > 0 && (
             <>
               <span>·</span>
-              <span className="text-[#4cc2ff]">{stats.unread} 条未读</span>
+              <span className="font-medium text-[#7cd4ff]">
+                {t.stars.unreadPrefix} {stats.unread}
+              </span>
             </>
           )}
         </div>
@@ -199,20 +207,35 @@ export function StarRadarPanel({
           className="glass-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-55"
         >
           <RefreshCw className={`h-3.5 w-3.5 text-[#4cc2ff] ${loading ? "animate-spin" : ""}`} />
-          {loading ? "拉取动态中..." : "刷新 Star 雷达"}
+          {loading
+            ? isZh
+              ? "拉取动态中..."
+              : "Fetching updates..."
+            : `${t.common.refresh} ${isZh ? "Star 雷达" : "Stars"}`}
         </button>
       </div>
 
       {/* Error State */}
       {error && (
-        <div className="fluent-surface flex items-start gap-3 rounded-xl border-rose-400/30 p-4 text-rose-200">
+        <div className="fluent-surface flex items-start gap-3 rounded-xl border-rose-400/35 p-4 text-rose-100">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
           <div className="min-w-0 flex-1 space-y-1 text-xs">
-            <p className="font-semibold text-rose-100">无法获取 GitHub Star 雷达数据</p>
-            <p className="leading-relaxed text-rose-200/85">{error}</p>
-            <p className="text-neutral-400">
-              提示：请确认本机已登录 <code className="text-[#4cc2ff]">gh auth login</code>
-              ，或在「设置」中配置备选 GitHub Token。
+            <p className="font-semibold text-white">
+              {isZh ? "无法获取 GitHub Star 雷达数据" : "Failed to load GitHub Star Radar"}
+            </p>
+            <p className="leading-relaxed text-rose-100/90">{error}</p>
+            <p className="text-neutral-300/85">
+              {isZh ? (
+                <>
+                  提示：请确认本机已登录 <code className="text-[#7cd4ff]">gh auth login</code>
+                  ，或在「设置」中配置备选 GitHub Token。
+                </>
+              ) : (
+                <>
+                  Tip: Make sure <code className="text-[#7cd4ff]">gh auth login</code> is active, or
+                  configure a fallback GitHub Token in Settings.
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -222,32 +245,37 @@ export function StarRadarPanel({
       {loading && stars.length === 0 ? (
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 2xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="fluent-card h-48 animate-pulse rounded-xl p-4"
-            >
-              <div className="h-4 w-2/3 rounded bg-white/[0.08]" />
-              <div className="mt-3 h-3 w-full rounded bg-white/[0.06]" />
-              <div className="mt-5 h-9 w-full rounded-lg bg-white/[0.05]" />
+            <div key={idx} className="fluent-card h-48 animate-pulse rounded-xl p-4">
+              <div className="h-4 w-2/3 rounded bg-white/[0.1]" />
+              <div className="mt-3 h-3 w-full rounded bg-white/[0.08]" />
+              <div className="mt-5 h-9 w-full rounded-lg bg-white/[0.06]" />
               <div className="mt-5 flex justify-between">
-                <div className="h-7 w-28 rounded-lg bg-white/[0.06]" />
-                <div className="h-7 w-24 rounded-lg bg-white/[0.06]" />
+                <div className="h-7 w-28 rounded-lg bg-white/[0.08]" />
+                <div className="h-7 w-24 rounded-lg bg-white/[0.08]" />
               </div>
             </div>
           ))}
         </div>
       ) : filteredStars.length === 0 ? (
         <div className="fluent-surface flex flex-col items-center justify-center rounded-xl px-6 py-14 text-center">
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.05] text-neutral-400">
+          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.12] bg-white/[0.06] text-neutral-300">
             <Star className="h-5 w-5" />
           </div>
-          <h3 className="text-sm font-semibold text-neutral-100">
-            {stars.length === 0 ? "暂无 Star 仓库数据" : "当前筛选条件下没有匹配的仓库"}
-          </h3>
-          <p className="mt-1 max-w-md text-xs text-neutral-400">
+          <h3 className="text-sm font-semibold text-white">
             {stars.length === 0
-              ? "点击右上角「刷新 Star 雷达」拉取您的 GitHub Star 列表与最新 Release / Commit 动态。"
-              : "尝试切换筛选项或调整顶部搜索关键词。"}
+              ? isZh
+                ? "暂无 Star 仓库数据"
+                : "No starred repositories loaded yet"
+              : t.common.noData}
+          </h3>
+          <p className="mt-1 max-w-md text-xs text-neutral-300/85">
+            {stars.length === 0
+              ? isZh
+                ? "点击右上角「刷新 Star 雷达」拉取您的 GitHub Star 列表与最新 Release / Commit 动态。"
+                : "Click Refresh Stars above to fetch your GitHub starred repos and latest releases/commits."
+              : isZh
+                ? "尝试切换筛选项或调整顶部搜索关键词。"
+                : "Try switching filters or adjusting your search query."}
           </p>
         </div>
       ) : (
@@ -260,7 +288,7 @@ export function StarRadarPanel({
               <div
                 key={repo.full_name}
                 className={`fluent-card flex flex-col justify-between rounded-xl p-4 ${
-                  repo.has_unread_update ? "border-[#4cc2ff]/35" : ""
+                  repo.has_unread_update ? "border-[#4cc2ff]/40" : ""
                 }`}
               >
                 <div className="space-y-2.5">
@@ -269,7 +297,11 @@ export function StarRadarPanel({
                     <div className="flex min-w-0 flex-1 items-center gap-2">
                       {repo.has_unread_update && (
                         <span
-                          title="检测到新的 Release 或 Commit 动态"
+                          title={
+                            isZh
+                              ? "检测到新的 Release 或 Commit 动态"
+                              : "New release or commit detected"
+                          }
                           className="h-2 w-2 shrink-0 rounded-full bg-[#4cc2ff] shadow-[0_0_8px_rgba(76,194,255,0.95)]"
                         />
                       )}
@@ -277,37 +309,37 @@ export function StarRadarPanel({
                         href={repo.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="group inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-neutral-100 transition hover:text-[#4cc2ff]"
+                        className="group inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-white transition hover:text-[#7cd4ff]"
                         title={repo.full_name}
                       >
                         <span className="truncate">{repo.full_name}</span>
-                        <ExternalLink className="h-3 w-3 shrink-0 text-neutral-500 transition group-hover:text-[#4cc2ff]" />
+                        <ExternalLink className="h-3 w-3 shrink-0 text-neutral-300/80 transition group-hover:text-[#7cd4ff]" />
                       </a>
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
                       {repo.language && (
-                        <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 text-[11px] text-neutral-300">
+                        <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-white/[0.06] px-1.5 py-0.5 text-[11px] text-neutral-100">
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${getLanguageDotColor(repo.language)}`}
                           />
                           {repo.language}
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.05] px-1.5 py-0.5 text-[11px] font-medium text-amber-300">
-                        <Star className="h-3 w-3 fill-amber-400/75 text-amber-400" />
+                      <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-white/[0.07] px-1.5 py-0.5 text-[11px] font-medium text-amber-200">
+                        <Star className="h-3 w-3 fill-amber-300/80 text-amber-300" />
                         {formatStarCount(repo.stars)}
                       </span>
                     </div>
                   </div>
 
                   {/* Description */}
-                  <p className="line-clamp-2 min-h-[2.25rem] text-xs leading-relaxed text-neutral-400">
-                    {repo.description || "该仓库暂无简介。"}
+                  <p className="line-clamp-2 min-h-[2.25rem] text-xs leading-relaxed text-neutral-300/85">
+                    {repo.description || (isZh ? "该仓库暂无简介。" : "No description provided.")}
                   </p>
 
                   {/* Release Tag or Commit Pill */}
-                  <div className="rounded-lg border border-white/[0.07] bg-black/25 px-2.5 py-2">
+                  <div className="rounded-lg border border-white/[0.1] bg-black/40 px-2.5 py-2">
                     <div className="flex items-center justify-between gap-2">
                       {repo.latest_release_tag ? (
                         <div className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -315,7 +347,7 @@ export function StarRadarPanel({
                             href={repo.latest_release_url || repo.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-emerald-400/30 bg-emerald-500/12 px-1.5 py-0.5 font-mono text-[11px] font-medium text-emerald-300 transition hover:bg-emerald-500/20"
+                            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-emerald-400/35 bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-emerald-200 transition hover:bg-emerald-500/25"
                           >
                             <Tag className="h-3 w-3" />
                             {repo.latest_release_tag}
@@ -323,7 +355,7 @@ export function StarRadarPanel({
                           {repo.latest_release_name &&
                             repo.latest_release_name !== repo.latest_release_tag && (
                               <span
-                                className="truncate text-[11px] text-neutral-300"
+                                className="truncate text-[11px] text-neutral-200"
                                 title={repo.latest_release_name}
                               >
                                 {repo.latest_release_name}
@@ -332,27 +364,27 @@ export function StarRadarPanel({
                         </div>
                       ) : (
                         <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#4cc2ff]/30 bg-[#4cc2ff]/12 px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#7cd4ff]">
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#4cc2ff]/35 bg-[#4cc2ff]/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#7cd4ff]">
                             <GitCommitHorizontal className="h-3 w-3" />
                             {shortSha || "HEAD"}
                           </span>
                           <span
-                            className="truncate text-[11px] text-neutral-300"
-                            title={repo.latest_commit_msg || "追踪默认分支最新提交"}
+                            className="truncate text-[11px] text-neutral-200"
+                            title={repo.latest_commit_msg || t.stars.noRelease}
                           >
-                            {repo.latest_commit_msg || "追踪默认分支最新提交"}
+                            {repo.latest_commit_msg || t.stars.noRelease}
                           </span>
                         </div>
                       )}
 
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-neutral-500">
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-neutral-300/85">
                         <Clock className="h-3 w-3" />
-                        {formatDate(releaseDate)}
+                        {formatDate(releaseDate, lang)}
                       </span>
                     </div>
 
                     {repo.local_path && (
-                      <div className="mt-1.5 flex items-center gap-1.5 border-t border-white/[0.06] pt-1.5 font-mono text-[11px] text-neutral-400">
+                      <div className="mt-1.5 flex items-center gap-1.5 border-t border-white/[0.08] pt-1.5 font-mono text-[11px] text-neutral-300/85">
                         <FolderCode className="h-3 w-3 shrink-0 text-[#4cc2ff]" />
                         <span className="truncate" title={repo.local_path}>
                           {repo.local_path}
@@ -363,9 +395,9 @@ export function StarRadarPanel({
                 </div>
 
                 {/* Footer Controls: Deployment Selector + Mark Seen + AI Handoff */}
-                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3">
-                  <div className="inline-flex items-center rounded-lg border border-white/[0.08] bg-black/25 p-0.5">
-                    {DEPLOYMENT_OPTIONS.map((opt) => {
+                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.1] pt-3">
+                  <div className="inline-flex items-center rounded-lg border border-white/[0.12] bg-black/40 p-0.5">
+                    {deploymentOptions.map((opt) => {
                       const selected = (repo.deployment_tag || "none") === opt.value;
                       return (
                         <button
@@ -375,11 +407,11 @@ export function StarRadarPanel({
                           className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition ${
                             selected
                               ? opt.value === "nas"
-                                ? "bg-violet-500/25 text-violet-200"
+                                ? "bg-violet-500/30 text-violet-100"
                                 : opt.value === "local"
-                                  ? "bg-emerald-500/22 text-emerald-200"
-                                  : "bg-white/[0.14] text-neutral-100"
-                              : "text-neutral-400 hover:text-neutral-200"
+                                  ? "bg-emerald-500/25 text-emerald-100"
+                                  : "bg-white/[0.16] text-white"
+                              : "text-neutral-300/85 hover:text-white"
                           }`}
                         >
                           {opt.value === "nas" && <Server className="h-3 w-3" />}
@@ -397,11 +429,11 @@ export function StarRadarPanel({
                       className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                         repo.has_unread_update
                           ? "glass-btn"
-                          : "cursor-default border border-white/[0.06] bg-white/[0.025] text-neutral-500"
+                          : "cursor-default border border-white/[0.08] bg-white/[0.03] text-neutral-300/60"
                       }`}
                     >
                       <CheckCheck className="h-3.5 w-3.5" />
-                      已读
+                      {repo.has_unread_update ? t.stars.markRead : t.stars.seen}
                     </button>
 
                     <button
@@ -410,7 +442,7 @@ export function StarRadarPanel({
                       className="glass-btn-accent inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs"
                     >
                       <Bot className="h-3.5 w-3.5" />
-                      派单 AI
+                      {t.stars.aiAnalyze}
                     </button>
                   </div>
                 </div>

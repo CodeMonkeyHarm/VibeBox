@@ -9,6 +9,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { useI18n } from "../i18n";
 import type { HandoffResult } from "../types";
 
 export interface HandoffModalProps {
@@ -17,13 +18,9 @@ export interface HandoffModalProps {
   onClose: () => void;
 }
 
-const MODE_LABELS: Record<string, string> = {
-  antigravity: "Antigravity 原生直连",
-  clipboard: "通用 Prompt 剪贴板",
-  codex_cli: "Codex CLI",
-};
-
 export function HandoffModal({ result, loading, onClose }: HandoffModalProps) {
+  const { lang, t } = useI18n();
+  const isZh = lang === "zh-CN";
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [copiedConvId, setCopiedConvId] = useState(false);
 
@@ -47,6 +44,12 @@ export function HandoffModal({ result, loading, onClose }: HandoffModalProps) {
     return null;
   }
 
+  const modeLabels: Record<string, string> = {
+    antigravity: t.settings.modeAntigravity,
+    clipboard: t.settings.modeClipboard,
+    codex_cli: t.settings.modeCodex,
+  };
+
   const handleCopyPrompt = async () => {
     if (!result?.prompt) return;
     try {
@@ -69,11 +72,11 @@ export function HandoffModal({ result, loading, onClose }: HandoffModalProps) {
     }
   };
 
-  const modeLabel = result ? (MODE_LABELS[result.mode] ?? result.mode) : "";
+  const modeLabel = result ? (modeLabels[result.mode] ?? result.mode) : "";
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
       onClick={() => {
         if (!loading) onClose();
       }}
@@ -81,27 +84,29 @@ export function HandoffModal({ result, loading, onClose }: HandoffModalProps) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="AI Agent 派单任务单"
+        aria-label={t.handoffModal.title}
         onClick={(e) => e.stopPropagation()}
         className="fluent-surface flex max-h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl"
       >
         {/* ContentDialog Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-white/[0.1] px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#4cc2ff]/30 bg-[#4cc2ff]/12 text-[#4cc2ff]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#4cc2ff]/35 bg-[#4cc2ff]/15 text-[#7cd4ff]">
               <Bot className="h-4.5 w-4.5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-semibold text-neutral-100">AI Agent 结构化任务单</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-semibold text-white">{t.handoffModal.title}</h2>
                 {result && (
-                  <span className="rounded-full border border-white/[0.1] bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-[#7cd4ff]">
+                  <span className="rounded-full border border-white/[0.14] bg-white/[0.08] px-2.5 py-0.5 text-[11px] font-medium text-[#7cd4ff]">
                     {modeLabel}
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-[11px] text-neutral-400">
-                已自动汇编版本差异、项目红线约束、备份提示与只读冒烟命令
+              <p className="mt-0.5 text-[11px] text-neutral-300/85">
+                {isZh
+                  ? "已自动汇编版本差异、项目红线约束、备份提示与只读冒烟命令"
+                  : "Assembled version diffs, project redlines, backup hints, and read-only smoke checks"}
               </p>
             </div>
           </div>
@@ -110,8 +115,8 @@ export function HandoffModal({ result, loading, onClose }: HandoffModalProps) {
             type="button"
             disabled={loading}
             onClick={onClose}
-            aria-label="关闭窗口"
-            className="rounded-lg p-1.5 text-neutral-400 transition hover:bg-white/[0.08] hover:text-neutral-100 disabled:opacity-40"
+            aria-label={t.common.close}
+            className="rounded-lg p-1.5 text-neutral-300/85 transition hover:bg-white/[0.1] hover:text-white disabled:opacity-40"
           >
             <X className="h-4 w-4" />
           </button>
@@ -120,14 +125,14 @@ export function HandoffModal({ result, loading, onClose }: HandoffModalProps) {
         {/* ContentDialog Body */}
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#4cc2ff]/30 bg-[#4cc2ff]/12 text-[#4cc2ff]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#4cc2ff]/35 bg-[#4cc2ff]/15 text-[#7cd4ff]">
               <Loader2 className="h-5 w-5 animate-spin" />
             </div>
-            <p className="text-sm font-medium text-neutral-100">
-              正在编排结构化 AI 任务单并尝试派发...
-            </p>
-            <p className="text-xs text-neutral-400">
-              正在聚合受影响工作区红线、版本信息与回滚策略，请稍候。
+            <p className="text-sm font-medium text-white">{t.handoffModal.generating}</p>
+            <p className="text-xs text-neutral-300/85">
+              {isZh
+                ? "正在聚合受影响工作区红线、版本信息与回滚策略，请稍候。"
+                : "Aggregating affected workspace redlines, versions, and rollback steps..."}
             </p>
           </div>
         ) : (
@@ -135,28 +140,30 @@ export function HandoffModal({ result, loading, onClose }: HandoffModalProps) {
             <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-hidden p-5">
               {/* Dispatch Status Banner */}
               {result.dispatched && result.conversation_id ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/12 px-4 py-3">
                   <div className="flex min-w-0 items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
                     <div className="min-w-0 space-y-0.5">
-                      <p className="text-xs font-semibold text-emerald-200">
-                        已成功直连派发至 Antigravity 会话
+                      <p className="text-xs font-semibold text-white">
+                        {t.handoffModal.dispatchedOk}
                       </p>
-                      <p className="text-xs text-emerald-100/80">{result.message}</p>
+                      <p className="text-xs text-emerald-100/90">{result.message}</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={handleCopyConvId}
-                    title="点击复制 Conversation ID"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-black/30 px-2.5 py-1 font-mono text-[11px] font-medium text-emerald-200 transition hover:bg-black/45"
+                    title={isZh ? "点击复制会话 ID" : "Click to copy Conversation ID"}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/35 bg-black/40 px-2.5 py-1 font-mono text-[11px] font-medium text-emerald-200 transition hover:bg-black/55"
                   >
-                    <Sparkles className="h-3 w-3 text-emerald-400" />
-                    <span>ID: {result.conversation_id}</span>
+                    <Sparkles className="h-3 w-3 text-emerald-300" />
+                    <span>
+                      {t.handoffModal.convId}: {result.conversation_id}
+                    </span>
                     {copiedConvId ? (
                       <Check className="h-3 w-3 text-emerald-300" />
                     ) : (
-                      <Copy className="h-3 w-3 opacity-75" />
+                      <Copy className="h-3 w-3 opacity-80" />
                     )}
                   </button>
                 </div>
@@ -164,31 +171,37 @@ export function HandoffModal({ result, loading, onClose }: HandoffModalProps) {
                 <div
                   className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 ${
                     result.dispatched
-                      ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-200"
-                      : "border-[#4cc2ff]/25 bg-[#4cc2ff]/10 text-neutral-100"
+                      ? "border-emerald-400/30 bg-emerald-500/12 text-emerald-100"
+                      : "border-[#4cc2ff]/30 bg-[#4cc2ff]/12 text-neutral-100"
                   }`}
                 >
                   {result.dispatched ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
                   ) : (
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#4cc2ff]" />
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#7cd4ff]" />
                   )}
                   <div className="min-w-0 space-y-0.5 text-xs">
-                    <p className="font-semibold">
-                      {result.dispatched ? "任务单已派发" : "任务单已就绪（请手动复制使用）"}
+                    <p className="font-semibold text-white">
+                      {result.dispatched
+                        ? t.handoffModal.dispatchedOk
+                        : t.handoffModal.dispatchedClipboard}
                     </p>
-                    <p className="leading-relaxed text-neutral-300">{result.message}</p>
+                    <p className="leading-relaxed text-neutral-200">{result.message}</p>
                   </div>
                 </div>
               )}
 
               {/* Formatted Markdown Prompt Container */}
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-black/35">
-                <div className="flex items-center justify-between border-b border-white/[0.07] bg-white/[0.03] px-3.5 py-2 text-[11px] text-neutral-400">
-                  <span className="font-medium text-neutral-200">完整 Markdown 任务单内容</span>
-                  <span className="font-mono">{result.prompt.length} 字符</span>
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/[0.12] bg-black/45">
+                <div className="flex items-center justify-between border-b border-white/[0.1] bg-white/[0.04] px-3.5 py-2 text-[11px] text-neutral-300/85">
+                  <span className="font-medium text-white">
+                    {isZh ? "完整 Markdown 任务单内容" : "Structured Markdown Handoff Prompt"}
+                  </span>
+                  <span className="font-mono">
+                    {result.prompt.length} {isZh ? "字符" : "chars"}
+                  </span>
                 </div>
-                <pre className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-xs leading-relaxed text-neutral-200">
+                <pre className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-xs leading-relaxed text-neutral-100">
                   {result.prompt}
                 </pre>
               </div>
@@ -197,13 +210,25 @@ export function HandoffModal({ result, loading, onClose }: HandoffModalProps) {
         )}
 
         {/* ContentDialog Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-black/20 px-5 py-3.5">
-          <span className="text-[11px] text-neutral-400">
-            按{" "}
-            <kbd className="rounded border border-white/[0.12] bg-white/[0.07] px-1.5 py-0.5 font-mono text-neutral-200">
-              Esc
-            </kbd>{" "}
-            可快速关闭
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.1] bg-black/35 px-5 py-3.5">
+          <span className="text-[11px] text-neutral-300/85">
+            {isZh ? (
+              <>
+                按{" "}
+                <kbd className="rounded border border-white/[0.16] bg-white/[0.08] px-1.5 py-0.5 font-mono text-neutral-100">
+                  Esc
+                </kbd>{" "}
+                可快速关闭
+              </>
+            ) : (
+              <>
+                Press{" "}
+                <kbd className="rounded border border-white/[0.16] bg-white/[0.08] px-1.5 py-0.5 font-mono text-neutral-100">
+                  Esc
+                </kbd>{" "}
+                to close
+              </>
+            )}
           </span>
 
           <div className="flex items-center gap-2.5">
@@ -213,7 +238,7 @@ export function HandoffModal({ result, loading, onClose }: HandoffModalProps) {
               onClick={onClose}
               className="glass-btn rounded-lg px-4 py-2 text-xs font-medium disabled:opacity-40"
             >
-              关闭
+              {t.common.close}
             </button>
 
             {result && (
@@ -222,19 +247,19 @@ export function HandoffModal({ result, loading, onClose }: HandoffModalProps) {
                 onClick={handleCopyPrompt}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs transition ${
                   copiedPrompt
-                    ? "border border-emerald-400/40 bg-emerald-500/20 font-semibold text-emerald-200"
+                    ? "border border-emerald-400/45 bg-emerald-500/20 font-semibold text-emerald-100"
                     : "glass-btn-accent"
                 }`}
               >
                 {copiedPrompt ? (
                   <>
                     <Check className="h-3.5 w-3.5" />
-                    已复制完整任务单 Prompt
+                    {t.common.copied}
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" />
-                    一键复制完整任务单 Prompt
+                    {t.handoffModal.copyPrompt}
                   </>
                 )}
               </button>

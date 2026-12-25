@@ -1,7 +1,7 @@
-# VibeBox — 面向开发者与 Vibe Coding 的防崩依赖工具箱
+# 灵匣 (VibeBox) — 面向开发者与 Vibe Coding 的防崩依赖工具箱
 
 > **薄执行 · 重聚合 · 零侵入 · AI 接力**  
-> 社区版图吧工具箱级 Fluent 深色桌面体验 + 宿主机依赖白名单体检 + 本地项目“只读红线”护航 + GitHub Star Release 雷达 + 一键派单给 AI Agent（Antigravity / Codex / Claude Code）安全处理。
+> Win11 原生透明毛玻璃 / 云母桌面体验（中英双语：中文模式显示「灵匣」，英文模式显示「VibeBox」）+ 宿主机依赖白名单体检 + 本地项目“只读红线”护航 + GitHub Star Release 雷达 + 一键派单给 AI Agent（Antigravity / Codex / Claude Code）安全处理。
 
 ---
 

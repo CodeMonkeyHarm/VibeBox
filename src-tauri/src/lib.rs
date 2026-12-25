@@ -33,7 +33,7 @@ fn apply_glass_effect(window: &tauri::WebviewWindow, material: &str) -> Result<(
         _ => WindowEffectsConfig {
             effects: vec![Effect::Acrylic],
             state: Some(EffectState::Active),
-            color: Some(Color(24, 24, 24, 155)),
+            color: Some(Color(16, 18, 22, 212)),
             ..Default::default()
         },
     };
